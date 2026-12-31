@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0f">
+  <meta name="description" content="Create and share a personalized Happy New Year 2027 greeting.">
+  <title>Happy New Year 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <header class="nav-wrap">
+    <nav class="nav container" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="New Year 2027 home">
+        <span class="brand-mark">27</span>
+        <span>NEW YEAR</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <div class="nav-links" id="nav-links">
+        <a href="#wish">Create wish</a>
+        <a href="#duas">Du'a</a>
+        <a href="#growth">Growth</a>
+        <a href="#goals">Goals</a>
+      </div>
+      <label class="language-picker">
+        <span class="sr-only">Language</span>
+        <select id="language-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="ha">Hausa</option>
+          <option value="ar">العربية</option>
+        </select>
+      </label>
+      <button class="effects-toggle" id="effects-toggle" type="button" aria-pressed="false">Effects on</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-orb orb-one"></div>
+      <div class="hero-orb orb-two"></div>
+      <div class="container hero-content">
+        <p class="eyebrow">The next chapter begins</p>
+        <h1><span data-i18n="heroTitle">HAPPY NEW YEAR</span><strong>2027</strong></h1>
+        <p class="hero-subtitle" data-i18n="heroSubtitle">May the coming year open doors to peace, purpose, and meaningful growth.</p>
+        <div class="countdown" id="countdown" aria-live="polite">
+          <div><strong id="days">00</strong><span>Days</span></div>
+          <div><strong id="hours">00</strong><span>Hours</span></div>
+          <div><strong id="minutes">00</strong><span>Minutes</span></div>
+          <div><strong id="seconds">00</strong><span>Seconds</span></div>
+        </div>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#wish" data-i18n="createWish">Create Your New Year Wish</a>
+          <a class="button button-ghost" href="#growth" data-i18n="explore">Explore 2027</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="wish">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">A message from the heart</p>
+          <h2 data-i18n="wishHeading">Create a Personalized Wish</h2>
+          <p>Make someone feel seen, remembered, and celebrated.</p>
+        </div>
+        <div class="wish-layout">
+          <form class="glass-card wish-form" id="wish-form">
+            <div class="form-grid">
+              <label>Sender's name
+                <input name="senderName" required maxlength="80" placeholder="Your name">
+              </label>
+              <label>Recipient's name
+                <input name="recipientName" required maxlength="80" placeholder="Their name">
+              </label>
+              <label>Recipient category
+                <select name="recipientCategory" required>
+                  <option value="family">Family</option>
+                  <option value="friend">Friend</option>
+                  <option value="loved_one">Loved one</option>
+                  <option value="colleague">Colleague</option>
+                  <option value="mentor">Mentor</option>
+                  <option value="general">General</option>
+                </select>
+              </label>
+              <label>Wish category
+                <select name="wishCategory" required>
+                  <option value="success">Success</option>
+                  <option value="happiness">Happiness</option>
+                  <option value="health">Good health</option>
+                  <option value="knowledge">Knowledge</option>
+                  <option value="provision">Wealth and halal provision</option>
+                  <option value="love">Love and relationships</option>
+                  <option value="guidance">Protection and guidance</option>
+                  <option value="blessings">General blessings</option>
+                </select>
+              </label>
+              <label>Language
+                <select name="language" id="wish-language" required>
+                  <option value="en">English</option>
+                  <option value="ha">Hausa</option>
+                  <option value="ar">Arabic</option>
+                </select>
+              </label>
+              <label>Optional personal message
+                <textarea name="personalMessage" maxlength="500" rows="4" placeholder="Add a few words that only they would understand..."></textarea>
+              </label>
+            </div>
+            <button class="button button-primary" type="submit" id="generate-button">Generate and preview</button>
+          </form>
+
+          <article class="wish-preview glass-card" id="wish-preview" aria-live="polite">
+            <p class="card-kicker">Your preview</p>
+            <div class="preview-content">
+              <p class="preview-recipient">Dear Friend,</p>
+              <p class="preview-message">May 2027 bring you peace, purpose, and beautiful new beginnings.</p>
+              <p class="preview-sender">With warm wishes</p>
+            </div>
+            <div class="preview-actions" hidden id="preview-actions">
+              <button class="button button-ghost" type="button" id="copy-wish">Copy</button>
+              <button class="button button-primary" type="button" id="share-whatsapp">Share on WhatsApp</button>
+            </div>
+          </article>
+        </div>
+        <p class="form-status" id="wish-status" role="status"></p>
+      </div>
+    </section>
+
+    <section class="section dua-section" id="duas">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">A year held in prayer</p>
+          <h2>Special Du'a for 2027</h2>
+        </div>
+        <div class="dua-grid">
+          <article class="dua-card glass-card">
+            <span class="dua-label">General personal supplication</span>
+            <p class="arabic">اللَّهُمَّ اجعل عامنا 2027 عام خير وبركة وهداية</p>
+            <p>O Allah, make 2027 a year of goodness, blessings, and guidance for us.</p>
+            <button class="copy-button" type="button" data-copy="اللَّهُمَّ اجعل عامنا 2027 عام خير وبركة وهداية">Copy</button>
+          </article>
+          <article class="dua-card glass-card">
+            <span class="dua-label">Verified Qur'anic supplication</span>
+            <p class="arabic" lang="ar" dir="rtl">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p>
+            <p>Qur'an 2:201 — Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.</p>
+            <button class="copy-button" type="button" data-copy="رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ">Copy</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="growth">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Intentional progress</p>
+          <h2>Make 2027 Your Year of Growth</h2>
+        </div>
+        <div class="growth-grid">
+          <article class="growth-card"><span>01</span><h3>Learn with purpose</h3><p>Choose one skill that expands your usefulness.</p></article>
+          <article class="growth-card"><span>02</span><h3>Build steadily</h3><p>Small disciplined actions outperform sudden effort.</p></article>
+          <article class="growth-card"><span>03</span><h3>Protect your health</h3><p>Plan for rest, movement, and balanced energy.</p></article>
+          <article class="growth-card"><span>04</span><h3>Use wealth wisely</h3><p>Budget deliberately and build resilient generosity.</p></article>
+          <article class="growth-card"><span>05</span><h3>Strengthen bonds</h3><p>Call, listen, forgive, and make relationships visible.</p></article>
+          <article class="growth-card"><span>06</span><h3>Live with character</h3><p>Let consistency in faith and kindness guide success.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="appreciation">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Never forget the hands that helped</p>
+          <h2>Share Appreciation</h2>
+        </div>
+        <div class="appreciation-grid">
+          <button class="appreciation-card" type="button" data-appreciation="For the care, patience, and sacrifices that shaped me—thank you for being a blessing in my life.">Parents</button>
+          <button class="appreciation-card" type="button" data-appreciation="Thank you for every shared moment, every kindness, and every memory that made this year meaningful.">Family & Friends</button>
+          <button class="appreciation-card" type="button" data-appreciation="Thank you for your guidance and for helping me see possibilities I could not yet see for myself.">Teachers & Mentors</button>
+          <button class="appreciation-card" type="button" data-appreciation="Thank you for the trust, teamwork, and support that made our work stronger.">Colleagues</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cards">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Make it shareable</p>
+          <h2>Greeting Cards</h2>
+          <p>Create a visual New Year message and save it as an image.</p>
+        </div>
+        <div class="card-builder">
+          <aside class="card-controls glass-card">
+            <label>Card style
+              <select id="card-style">
+                <option value="premium">Black and gold premium</option>
+                <option value="minimal">Elegant minimalist</option>
+                <option value="islamic">Islamic New Year wish</option>
+                <option value="family">Family greeting</option>
+                <option value="friend">Friendship greeting</option>
+                <option value="professional">Professional greeting</option>
+              </select>
+            </label>
+            <label>Recipient<input id="card-recipient" maxlength="80" placeholder="Someone special"></label>
+            <label>Your message<textarea id="card-message" maxlength="180" rows="4">May 2027 bring you peace, purpose, and meaningful growth.</textarea></label>
+            <button class="button button-primary" id="download-card" type="button">Download card</button>
+          </aside>
+          <div class="card-preview-wrap">
+            <canvas id="greeting-card" width="1080" height="1350" aria-label="Greeting card preview"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section goals-section" id="goals">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Write it. Plan it. Become it.</p>
+          <h2>Your 2027 Goals</h2>
+        </div>
+        <form class="glass-card goals-form" id="goals-form">
+          <div class="form-grid">
+            <label>Name (optional)<input name="name" maxlength="80"></label>
+            <label>Main goal<textarea name="mainGoal" required maxlength="300" rows="3"></textarea></label>
+            <label>Skills to learn<textarea name="skills" maxlength="300" rows="3"></textarea></label>
+            <label>Habits to develop<textarea name="habits" maxlength="300" rows="3"></textarea></label>
+            <label>Personal commitment<textarea name="commitment" required maxlength="300" rows="3"></textarea></label>
+          </div>
+          <button class="button button-primary" type="submit">Save my 2027 commitment</button>
+        </form>
+        <p class="form-status" id="goals-status" role="status"></p>
+      </div>
+    </section>
+
+    <section class="section privacy-section">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Privacy</p>
+          <h2>Clear, respectful data use</h2>
+        </div>
+        <p class="privacy-copy">This experience uses a random anonymous visitor identifier, wish and goal form submissions, and coarse event names to operate the service and produce aggregate statistics. It does not store raw IP addresses or perform invasive fingerprinting. WhatsApp clicks are recorded only as share intent; goal submissions are private and are not publicly listed.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <p>Happy New Year 2027</p>
+      <p>Made for meaningful celebration.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/js/app.js"></script>
+  <script src="/js/countdown.js"></script>
+  <script src="/js/language.js"></script>
+  <script src="/js/wishes.js"></script>
+  <script src="/js/sharing.js"></script>
+  <script src="/js/analytics.js"></script>
+  <script src="/js/cards.js"></script>
+</body>
+</html>

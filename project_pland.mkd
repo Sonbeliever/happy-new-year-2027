@@ -1,0 +1,591 @@
+# Project Plan: Happy New Year 2027 — Premium Interactive Greeting Platform
+
+## Current Build Status
+
+- Phase 0 complete: project structure and development configuration added.
+- Phase 1 complete: premium responsive design system and homepage foundation added.
+- Phase 2 in progress: homepage, wish form, goal form, du'a, growth, appreciation, and greeting-card builder added.
+- Phase 3 in progress: public wish route and backend Open Graph metadata are implemented; Short.io remains optional.
+- Phase 4 in progress: Flask application factory, SQLAlchemy, migrations support, CORS, rate limiting, and logging foundation added.
+- Phase 5 in progress: wish, goal, visitor, page-event, and share-event models plus core APIs added.
+- Phase 6 in progress: anonymous event recording and protected dashboard metrics are added.
+- Phase 7 in progress: protected administrator login and analytics/submission API added.
+- Phase 8 pending full execution: unit tests are scaffolded but local test execution is blocked by unavailable Python runtime.
+- Phase 9 in progress: responsive CSS and reduced-motion behavior added.
+- Phase 10 pending live deployment verification.
+
+## Purpose
+
+Build and ship a complete, premium, highly interactive Happy New Year 2027 website that supports personalized wishes, animated recipient experiences, goal submissions, shareable greeting cards, analytics, an authenticated admin dashboard, and Render deployment.
+
+This document is the master roadmap. Work through the phases below in order, report progress after each major phase, and do not mark a phase complete until it has been implemented and tested.
+
+## Source of Truth
+
+- User goal: create a polished, memorable, shareable New Year 2027 experience.
+- Required stack:
+  - Frontend: HTML5, CSS3, vanilla JavaScript, Canvas API, Fetch API
+  - Backend: Python, Flask, Flask-SQLAlchemy, Flask-Migrate
+  - Database: PostgreSQL
+  - Configuration: python-dotenv and environment variables
+  - Deployment: Render Static Site, Render Web Service, Render PostgreSQL
+- Preferred project structure: [happy-new-year-2027](./happy-new-year-2027/) with a `frontend/`, `backend/`, `tests/`, and deployment documentation.
+
+## Non-Negotiable Requirements
+
+- Do not build a basic greeting page.
+- Use a premium black-and-gold visual identity.
+- Support English, Hausa, and Arabic, including right-to-left Arabic layouts.
+- Support mobile phones, tablets, and desktop computers.
+- Use production-conscious security and privacy practices.
+- Never expose database credentials, API keys, secrets, or admin credentials in frontend code.
+- Never hardcode or publicly expose admin passwords.
+- Never publicly display private goal submissions.
+- A WhatsApp click means only share intent.
+- A wish-page visit means only a visit, not confirmed sharing or delivery.
+- Do not store raw IP addresses or perform invasive fingerprinting.
+- Do not invent Quranic verses, hadith, or religious quotations.
+- Clearly distinguish verified duas from general personal supplications.
+- Do not assume deployment has succeeded unless deployment and verification are actually performed.
+
+## Development Workflow
+
+1. Inspect the existing project folder and preserve existing work unless an overwrite is clearly necessary.
+2. Create this development plan before implementation.
+3. Build in logical phases.
+4. Start with the frontend foundation and design system.
+5. Build the major homepage sections.
+6. Implement responsive behavior and animations.
+7. Build the Flask backend.
+8. Connect PostgreSQL and migrations.
+9. Implement wishes and unique public links.
+10. Implement sharing and analytics.
+11. Build the secure admin dashboard.
+12. Test all important journeys.
+13. Prepare and verify deployment documentation.
+14. After each phase:
+   - Explain what was implemented.
+   - List files created or modified.
+   - Explain how to run and test the feature.
+   - Identify missing configuration.
+   - Report errors honestly.
+
+## Phase 0 — Inspection and Project Setup
+
+### Goals
+
+- Inspect the workspace and identify existing files, frameworks, conventions, and configuration.
+- Establish the final maintainable project structure.
+- Confirm that no existing work is unintentionally overwritten.
+- Create baseline configuration and documentation.
+
+### Implementation
+
+- Add project root structure.
+- Add `.gitignore`, `.env.example`, `README.md`, and `render.yaml`.
+- Configure frontend and backend for local development.
+- Prepare an initial database migration strategy.
+
+### Verification
+
+- The project starts locally through documented commands.
+- No real secret or credential is committed.
+- Existing work is preserved.
+
+## Phase 1 — Frontend Foundation and Design System
+
+### Goals
+
+- Create the premium black-and-gold visual foundation.
+- Establish reusable CSS variables and component patterns.
+- Provide reduced-motion controls and accessible defaults.
+
+### Implementation
+
+- Create `frontend/index.html`, `frontend/wish.html`, and `frontend/admin.html`.
+- Create:
+  - `frontend/css/style.css`
+  - `frontend/css/animations.css`
+  - `frontend/css/responsive.css`
+- Define CSS variables for:
+  - Colors
+  - Gold gradients
+  - Typography
+  - Spacing
+  - Shadows
+  - Border radii
+- Add semantic layout, glassmorphism cards, navigation, loading states, notifications, and focus states.
+- Support `prefers-reduced-motion` and a visible way to disable or reduce effects.
+- Add optimized and lazy-loaded assets only when needed.
+
+### Verification
+
+- Components render at mobile, tablet, and desktop widths.
+- Keyboard navigation and visible focus states work.
+- Text contrast and touch targets remain usable.
+- Reduced-motion mode disables nonessential animation.
+
+## Phase 2 — Homepage and Major Sections
+
+### Goals
+
+- Build an immersive homepage composed from polished, original sections.
+
+### Sections
+
+1. Hero/landing section
+2. Personalized wish creation
+3. Animated digital envelope recipient experience
+4. Special du'a for 2027
+5. Make 2027 Your Year of Growth
+6. Appreciation
+7. 2027 goals and dreams
+8. Shareable greeting cards
+9. Language support
+10. Privacy and data notice
+
+### Hero
+
+- Animated “HAPPY NEW YEAR 2027” heading.
+- Inspirational subtitle.
+- Gold particles and optional celebration effects.
+- Live countdown to January 1, 2027 using the visitor's local timezone.
+- At zero, transition from countdown to a celebration greeting.
+- After January 1, 2027, display the celebration without a negative countdown.
+- Primary CTA: “Create Your New Year Wish”.
+- Secondary CTA: “Explore 2027”.
+
+### Personalized Wishes
+
+- Fields:
+  - Sender name
+  - Recipient name
+  - Recipient category: Family, Friend, Loved one, Colleague, Mentor, General
+  - Language: English, Hausa, Arabic
+  - Wish category: Success, Happiness, Good health, Knowledge, Wealth and halal provision, Love and relationships, Protection and guidance, General blessings
+  - Optional personal message
+- Features:
+  - Generate a polished greeting.
+  - Preview and edit the generated message.
+  - Provide professional templates.
+  - Copy the greeting.
+  - Share via WhatsApp through an explicit visitor click.
+  - Create and open a unique public wish URL.
+
+### Digital Envelope
+
+- Display for recipients opened from `/w/<public-id>`.
+- Animated envelope and opening sequence.
+- “You have received a special New Year message”.
+- “Open Your Message” action.
+- Reveal sender name and personalized message.
+- Celebrate with fireworks or restrained gold particles.
+- Link to create another wish.
+
+### Du'a Section
+
+- Include guidance and protection, beneficial knowledge, halal provision, good health, forgiveness and mercy, success in beneficial endeavours, blessings for parents and families, and a peaceful productive year.
+- Use accurate Arabic text and reliable translations for established supplications.
+- Do not invent references or quotations.
+- Separate verified Quranic/prophetic duas from general personal supplications.
+- Add copy controls.
+
+### Growth Advice
+
+- Education and learning
+- Career development
+- Useful skills
+- Financial discipline
+- Health and wellbeing
+- Personal discipline
+- Relationships
+- Faith and character
+- Consistency and goal setting
+- Present short, memorable guidance in attractive cards.
+
+### Appreciation
+
+- Provide copyable messages for parents, family, friends, teachers and mentors, colleagues, supporters, and meaningful people from the previous year.
+
+### Goals and Dreams
+
+- Optional name
+- Main goal
+- Skills to learn
+- Habits to develop
+- Personal commitment
+- Optional save action
+- Attractive completion state
+- Never expose submissions publicly
+
+### Greeting Cards
+
+- Premium black-and-gold
+- Elegant minimalist
+- Islamic New Year
+- Family
+- Friendship
+- Professional
+- Allow selection, personalization, preview, download as image where technically feasible, and WhatsApp sharing.
+
+### Verification
+
+- Every homepage journey works with and without JavaScript APIs.
+- Language switching updates interface and supported templates.
+- Arabic layout uses RTL without breaking technical identifiers.
+- Forms provide validation, loading, success, empty, and error states.
+- Scroll reveals and motion remain smooth and accessible.
+
+## Phase 3 — Sharing and Language System
+
+### Goals
+
+- Implement a complete wish-sharing journey and language experience.
+
+### Sharing Journey
+
+1. Visitor A opens the website.
+2. Visitor A creates a personalized wish.
+3. Flask saves the wish.
+4. Flask generates a cryptographically suitable unique public identifier.
+5. The frontend creates `/w/<unique-id>`.
+6. Visitor A deliberately activates WhatsApp sharing.
+7. Visitor B opens the link.
+8. The recipient sees the animated envelope and message.
+9. Visitor B can create another wish.
+
+### Implementation
+
+- Create backend-rendered personalized wish route for meaningful Open Graph metadata.
+- Use JavaScript metadata only as a fallback.
+- Build a WhatsApp share URL safely.
+- Support optional Short.io integration.
+- If Short.io is unavailable, use the project URL and document later setup.
+- Add share intent event tracking that is not interpreted as successful delivery.
+
+### Verification
+
+- Public IDs are difficult to guess and unique.
+- `/w/<public-id>` loads and validates an existing wish.
+- Unknown or deleted IDs show a friendly empty state.
+- Social preview metadata contains the sender and a meaningful greeting.
+- WhatsApp link opening works on desktop and mobile.
+
+## Phase 4 — Backend Foundation
+
+### Goals
+
+- Create a clean, secure, testable Flask application.
+
+### Implementation
+
+- Use an application factory.
+- Organize models, routes, services, utilities, and extensions.
+- Configure Flask-SQLAlchemy, Flask-Migrate, and PostgreSQL.
+- Load secrets and configuration through environment variables and python-dotenv.
+- Configure CORS with explicit allowed origins.
+- Configure logging and safe production error responses.
+- Add rate limiting to public submission routes.
+- Add input validation, sanitization, and transaction handling.
+- Use secure password hashing for administration.
+
+### Suggested Structure
+
+- `backend/app/__init__.py`
+- `backend/app/extensions.py`
+- `backend/app/models/`
+- `backend/app/routes/`
+- `backend/app/services/`
+- `backend/app/utils/`
+- `backend/config.py`
+- `backend/run.py`
+- `backend/requirements.txt`
+
+### Verification
+
+- Health endpoint responds successfully.
+- Invalid configuration fails clearly.
+- SQLAlchemy and migrations are repeatable.
+- Errors do not leak stack traces to visitors.
+
+## Phase 5 — Database and API
+
+### Database Tables
+
+#### wishes
+
+- `id`
+- `public_id`
+- `sender_name`
+- `recipient_name`
+- `recipient_category`
+- `language`
+- `wish_category`
+- `personal_message`
+- `generated_message`
+- `created_at`
+
+#### goal_submissions
+
+- `id`
+- `name`
+- `main_goal`
+- `skills_to_learn`
+- `habits_to_develop`
+- `personal_commitment`
+- `created_at`
+
+#### visitors
+
+- `id`
+- `anonymous_visitor_id`
+- `first_seen_at`
+- `last_seen_at`
+
+#### page_events
+
+- `id`
+- `visitor_id`
+- `event_type`
+- `page_path`
+- `created_at`
+
+#### share_events
+
+- `id`
+- `wish_id`
+- `visitor_id`
+- `platform`
+- `event_type`
+- `created_at`
+
+Add template, settings, short-link, and administrator tables only when needed.
+
+### Database Requirements
+
+- Use UUIDs or secure random public identifiers where appropriate.
+- Apply suitable constraints and indexes.
+- Normalize relationships.
+- Avoid unnecessary personal data.
+- Generate migrations using Flask-Migrate.
+- Retain private goals according to a documented retention policy.
+
+### API Endpoints
+
+- `GET /api/health`
+- `POST /api/wishes`
+- `GET /api/wishes/<public_id>`
+- `POST /api/goals`
+- `POST /api/events`
+- `GET /api/templates`
+- `POST /api/admin/login`
+- `GET /api/admin/analytics`
+- `GET /api/admin/events`
+- `GET /api/admin/submissions`
+
+### API Requirements
+
+- Validate every submitted field and reject unexpected or unsafe values.
+- Return appropriate HTTP status codes.
+- Handle database transactions correctly.
+- Rate-limit public submission endpoints.
+- Protect administrative routes.
+- Validate analytics event names and payload sizes.
+- Never trust frontend-provided analytics values without validation.
+
+### Verification
+
+- Wishes persist in PostgreSQL.
+- Public IDs are unique.
+- Invalid input is rejected.
+- Goal submissions persist and remain private.
+- API health and error behavior are tested.
+
+## Phase 6 — Analytics
+
+### Goals
+
+- Support aggregate statistics and individual event records without invasive tracking.
+
+### Events
+
+- Homepage visits
+- Unique anonymous visitors
+- Wish creation
+- Personalized wish page visits
+- WhatsApp share button clicks
+- Greeting card downloads
+- Goal form submissions
+- Language selection
+- Most popular wish categories
+- Most popular greeting templates
+
+### Privacy and Interpretation
+
+- Generate anonymous visitor identifiers in the browser.
+- Do not use invasive browser fingerprinting.
+- Do not store raw IP addresses.
+- Do not claim or infer message delivery or reading.
+- Label WhatsApp clicks as share intent.
+- Label wish-page visits as visits.
+- Validate third-party analytics settings and all data sent to the backend.
+
+### Verification
+
+- Page visits are recorded correctly.
+- Duplicate or invalid event requests do not corrupt analytics.
+- Unique visitors are counted from anonymous IDs.
+- Category and template popularity are accurate.
+
+## Phase 7 — Admin Dashboard
+
+### Goals
+
+- Provide a secure, useful dashboard for authorized administrators.
+
+### Features
+
+- Secure login
+- Overview metrics
+- Total page visits
+- Unique visitors
+- Total wishes created
+- Total goal submissions
+- WhatsApp share button clicks
+- Greeting card downloads
+- Most popular pages
+- Most popular wish categories
+- Recent activity
+- Individual event records where appropriate
+- Date filters
+- Authorized CSV export
+
+### Security
+
+- Use environment-managed administrator setup.
+- Use secure password hashing.
+- Require protected sessions or secure tokens.
+- Protect all admin APIs and submission endpoints.
+- Return authorization errors for unauthorized requests.
+- Do not expose private goal submissions publicly.
+- Consider account lockout or rate limiting for login attempts.
+
+### Verification
+
+- Valid administrator login succeeds.
+- Invalid credentials fail.
+- Unauthorized users cannot access analytics or submissions.
+- Date filters and CSV export match the displayed data.
+- Private submissions remain protected.
+
+## Phase 8 — Testing and Quality Assurance
+
+### Required User Journeys
+
+1. Homepage loads correctly.
+2. Countdown works and handles the post-midnight/post-New-Year state.
+3. Language switching works.
+4. Wish creation works.
+5. Wish saves successfully to PostgreSQL.
+6. Unique wish links work.
+7. Recipient can open an animated personalized wish.
+8. WhatsApp share URL is generated correctly.
+9. Goal submissions work.
+10. Analytics events are recorded correctly.
+11. Admin login works.
+12. Unauthorized users cannot access admin data.
+13. Invalid input is rejected.
+14. Mobile, tablet, and desktop layouts work.
+
+### Test Layers
+
+- Backend route tests
+- Database model and migration tests
+- Form validation tests
+- Authentication and authorization tests
+- Public wish route and Open Graph tests
+- Frontend behavior tests where practical
+- Manual visual and responsive testing
+
+### Quality Gates
+
+- Fix errors before declaring the project complete.
+- Check console and server logs.
+- Verify no layout shift or missing assets.
+- Verify animations degrade or disable gracefully.
+- Verify database transactions and API status codes.
+- Verify privacy language and data retention are visible.
+
+## Phase 9 — Performance and Accessibility
+
+- Fast initial load.
+- Minimal dependencies.
+- No oversized JavaScript libraries.
+- Optimize particles and canvas rendering.
+- Respect reduced motion.
+- Keep CSS organized.
+- Separate JavaScript by responsibility.
+- Use semantic HTML.
+- Keep interactive elements keyboard accessible.
+- Provide labels, status text, error text, and focus states.
+- Lazy-load optional assets.
+- Avoid layout shifts.
+- Cache only appropriate public assets and responses.
+
+## Phase 10 — Deployment Preparation
+
+### Render Services
+
+- Frontend: Render Static Site
+- Backend: Render Web Service
+- Database: Render PostgreSQL
+- Optional: Short.io service integration
+
+### Documentation
+
+- Frontend build and publish instructions
+- Flask backend deploy instructions
+- PostgreSQL setup
+- Environment variable setup
+- Migration commands
+- CORS origin setup
+- Short.io setup and graceful fallback
+- Production troubleshooting
+
+### Environment Variables
+
+Create a complete `.env.example` containing names only. Required categories include:
+
+- Flask environment
+- Secret key
+- Database URL
+- Allowed CORS origins
+- Backend and frontend public URLs
+- Admin bootstrap or administrator credential strategy
+- Optional Short.io API configuration
+
+Never place secrets in frontend files or committed configuration.
+
+### Deployment Verification
+
+- Run database migrations against the deployed database.
+- Verify `/api/health` publicly.
+- Create and retrieve a test wish.
+- Open a public personalized wish link.
+- Verify social preview metadata.
+- Submit a test goal.
+- Verify event recording.
+- Verify administrator authorization.
+- Test the deployed frontend on mobile and desktop.
+- Record every unverified or unavailable integration honestly.
+
+## Progress Report Template
+
+After each major phase, provide:
+
+1. What was implemented.
+2. Files created or modified.
+3. How to run and test the feature.
+4. Missing configuration or external services.
+5. Errors found and fixes applied.
+6. Current phase and next phase.

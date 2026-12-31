@@ -1,0 +1,75 @@
+import pytest
+from backend.app import create_app
+from backend.app.extensions import db
+
+
+class TestConfig:
+    TESTING = True
+    SECRET_KEY = "test-secret"
+    SQLALCHEMY_DATABASE_URI = "sqlite://"
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    ALLOWED_ORIGINS = ["http://localhost"]
+    RATELIMIT_ENABLED = False
+
+
+@pytest.fixture()
+def app():
+    app = create_app(TestConfig)
+    with app.app_context():
+        db.create_all()
+    yield app
+    with app.app_context():
+        db.drop_all()
+
+
+@pytest.fixture()
+def client(app):
+    return app.test_client()
+
+
+def test_health(client):
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "ok"
+
+
+def test_create_and_get_wish(client):
+    response = client.post("/api/wishes", json={
+        "senderName":"Aisha",
+        "recipientName":"Maryam",
+        "recipientCategory":"family",
+        "language":"en",
+        "wishCategory":"blessings",
+        "personalMessage":"I am grateful for you.",
+        "generatedMessage":"Dear Maryam, may 2027 bring blessings."
+    })
+    assert response.status_code == 201
+    public_id = response.get_json()["publicId"]
+    assert len(public_id) == 32
+
+    fetched = client.get(f"/api/wishes/{public_id}")
+    assert fetched.status_code == 200
+    assert fetched.get_json()["recipientName"] == "Maryam"
+
+
+def test_invalid_wish_rejected(client):
+    response = client.post("/api/wishes", json={
+        "senderName":"",
+        "recipientName":"Maryam",
+        "recipientCategory":"unknown",
+        "language":"en",
+        "wishCategory":"success",
+        "generatedMessage":"Test"
+    })
+    assert response.status_code == 400
+
+
+def test_goal_submission(client):
+    response = client.post("/api/goals", json={
+        "name":"Hassan",
+        "mainGoal":"Learn software engineering",
+        "skillsToLearn":"Python",
+        "habitsToDevelop":"Daily planning",
+        "personalCommitment":"Practice consistently"
+    })
+    assert response.status_code == 201

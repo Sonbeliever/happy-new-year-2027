@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: happy-new-year-2027
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn backend.run:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: happy-new-year-2027-db
+          property: connectionString
+      - key: ALLOWED_ORIGINS
+        value: https://your-service.onrender.com
+
+databases:
+  - name: happy-new-year-2027-db
+    databaseName: happy_new_year_2027
+    plan: free
