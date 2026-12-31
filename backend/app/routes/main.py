@@ -1,4 +1,4 @@
-from flask import Blueprint, send_from_directory, current_app, abort, render_string
+from flask import Blueprint, send_from_directory, current_app, abort, Response
 from backend.app.models.models import Wish
 from backend.app.extensions import db
 
@@ -28,4 +28,4 @@ def personalized_wish(public_id):
     template = template.replace("{{recipient_name}}", recipient)
     template = template.replace("{{sender_name}}", sender)
     template = template.replace("{{generated_message}}", message)
-    return render_string(template)
+    return Response(template, mimetype="text/html")

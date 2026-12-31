@@ -52,6 +52,26 @@ def test_create_and_get_wish(client):
     assert fetched.get_json()["recipientName"] == "Maryam"
 
 
+def test_personalized_wish_renders_escaped_user_content(client):
+    response = client.post("/api/wishes", json={
+        "senderName":"<script>alert(1)</script>",
+        "recipientName":"<img src=x>",
+        "recipientCategory":"family",
+        "language":"en",
+        "wishCategory":"blessings",
+        "personalMessage":"",
+        "generatedMessage":"<script>alert(2)</script>"
+    })
+    assert response.status_code == 201
+
+    public_id = response.get_json()["publicId"]
+    page = client.get(f"/w/{public_id}")
+
+    assert page.status_code == 200
+    assert b"&lt;script&gt;alert(2)&lt;/script&gt;" in page.data
+    assert b"<script>" not in page.data
+
+
 def test_invalid_wish_rejected(client):
     response = client.post("/api/wishes", json={
         "senderName":"",
