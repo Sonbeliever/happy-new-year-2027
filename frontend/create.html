@@ -68,6 +68,7 @@
           <button class="button button-primary" id="generate-button" type="submit">Generate six wishes</button>
         </div>
         <p class="create-status" id="create-status" role="status" aria-live="polite"></p>
+        <p class="create-privacy-note">If AI wish generation is enabled by the site owner, your names and selected relationship are sent to Google Gemini; otherwise, local templates are used.</p>
       </form>
     </section>
 
@@ -104,8 +105,20 @@
         <button class="button button-ghost" id="edit-details-button" type="button">Change names</button>
       </div>
     </section>
+
+    <section class="dua-catalog glass-card" aria-labelledby="dua-title">
+      <div class="create-heading">
+        <h1 id="dua-title">Verified Quranic duas</h1>
+        <p id="dua-intro">Read selected supplications with their Arabic text and concise English or Hausa meanings.</p>
+      </div>
+      <div id="dua-list" aria-live="polite">
+        <p class="create-status" id="dua-status" role="status">Loading the dua collection...</p>
+      </div>
+      <p class="dua-source-note" id="dua-source-note"></p>
+    </section>
   </main>
   <script src="/js/app.js"></script>
   <script src="/js/create.js"></script>
+  <script src="/js/dua-catalog.js"></script>
 </body>
 </html>

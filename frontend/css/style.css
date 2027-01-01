@@ -101,6 +101,16 @@ a { color: inherit; }
 .create-form-card .form-grid { grid-template-columns:1fr; }
 .create-form-card .form-grid label:last-child { grid-column:auto; }
 .create-status { min-height:26px; margin-top:16px; color:var(--gold-light); }
+.create-privacy-note { color:var(--muted); font-size:.86rem; line-height:1.6; }
+.dua-catalog { margin:64px auto 0; padding:clamp(24px,5vw,48px); border-radius:var(--radius-lg); }
+.dua-catalog .create-heading { margin-bottom:22px; }
+.dua-item { padding:24px 0; border-top:1px solid var(--line); }
+.dua-item h2 { margin:0 0 16px; font-size:1.15rem; color:var(--gold-light); }
+.dua-item h3 { margin:18px 0 6px; font-size:.9rem; color:var(--muted); }
+.dua-arabic { margin:0; font-family:var(--font-display); font-size:clamp(25px,4vw,36px); line-height:1.8; text-align:right; }
+.dua-meaning { line-height:1.8; }
+.dua-item a { color:var(--gold-light); font-size:.9rem; }
+.dua-source-note { color:var(--muted); font-size:.84rem; line-height:1.6; }
 .wish-carousel-card { max-width:680px; min-height:350px; margin:0 auto; padding:clamp(28px,6vw,58px); display:flex; flex-direction:column; justify-content:center; text-align:center; border:1px solid rgba(223,180,91,.38); border-radius:var(--radius-lg); background:radial-gradient(circle at 50% 0,rgba(223,180,91,.13),transparent 55%),linear-gradient(145deg,#171820,#090a0f); box-shadow:var(--shadow); touch-action:pan-y; transition:opacity .16s ease,transform .16s ease; }
 .wish-carousel-card.is-changing { opacity:0; transform:translateX(12px); }
 .wish-carousel-card .card-kicker { margin:0 0 16px; }

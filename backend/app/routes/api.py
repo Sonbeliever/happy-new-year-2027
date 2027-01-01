@@ -8,6 +8,11 @@ from sqlalchemy import func
 from werkzeug.security import check_password_hash
 from backend.app.extensions import db, limiter
 from backend.app.models.models import Wish, GoalSubmission, Visitor, PageEvent, ShareEvent
+from backend.app.services.dua_catalog import DUAS, SOURCE_NOTE
+from backend.app.services.gemini_wish_generator import (
+    GeminiGenerationError,
+    generate_gemini_wishes,
+)
 from backend.app.services.wish_generator import generate_wishes
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -53,6 +58,11 @@ def clean_text(value, max_length, required=True):
 @api_bp.route("/health")
 def health():
     return jsonify({"status":"ok"})
+
+
+@api_bp.route("/duas")
+def dua_catalog():
+    return jsonify({"duas": DUAS, "sourceNote": SOURCE_NOTE})
 
 
 @api_bp.route("/wishes", methods=["POST"])
@@ -108,8 +118,32 @@ def generate_wish_cards():
             raise ValueError("Invalid recipient category")
         if language not in CATEGORIES["language"]:
             raise ValueError("Invalid language")
+        api_key = current_app.config.get("GEMINI_API_KEY", "")
+        if api_key:
+            try:
+                wishes = generate_gemini_wishes(
+                    sender,
+                    recipient,
+                    recipient_category,
+                    language,
+                    api_key,
+                    current_app.config.get("GEMINI_MODEL", "gemini-helium"),
+                    current_app.config.get("GEMINI_TIMEOUT_SECONDS", 12),
+                )
+            except GeminiGenerationError as error:
+                current_app.logger.warning(
+                    "Gemini wish generation failed; using local templates: %s",
+                    error,
+                )
+                wishes = generate_wishes(
+                    sender, recipient, recipient_category, language
+                )
+        else:
+            wishes = generate_wishes(
+                sender, recipient, recipient_category, language
+            )
         return jsonify({
-            "wishes": generate_wishes(sender, recipient, recipient_category, language)
+            "wishes": wishes
         })
     except ValueError as error:
         return jsonify({"error":str(error)}), 400

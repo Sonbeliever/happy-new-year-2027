@@ -29,6 +29,8 @@ PostgreSQL is the production database. For local-only development, leave `DATABA
 - Flask wish and goal APIs
 - Anonymous event recording
 - Public wish route with server-rendered Open Graph metadata
+- Curated Quranic dua collection with Arabic text, cited sources, and concise English/Hausa meanings
+- Optional server-side Gemini wish generation with deterministic template fallback
 - Secure input validation and rate limiting
 
 ## Database migrations
@@ -59,6 +61,12 @@ The existing Render Web Service serves both Flask and the frontend. Use:
 - Health check path: `/api/health`
 
 Set `DATABASE_URL` to the existing Render PostgreSQL internal connection string. The application maps Render's `postgres://` or `postgresql://` URL to the installed psycopg 3 driver. Do not use the localhost URL from `.env.example` in production.
+
+### Optional Gemini wish generation
+
+Set `GEMINI_API_KEY` in the server environment to enable Gemini-generated wishes. The integration uses Google's Interactions API with a JSON response schema, a 12-second request timeout, and server-side validation; if the request fails or its response is invalid, the app logs the failure and uses its built-in templates. `GEMINI_MODEL` defaults to `gemini-helium`. Never expose the API key in frontend code. When enabled, sender and recipient names and the selected relationship are sent to Google Gemini; without a key, generation remains local.
+
+The curated dua catalog is served at `/api/duas`. Its Arabic text and references were checked against the Quran.com API v4 verse endpoint. The English and Hausa display meanings are concise paraphrases cross-checked against Saheeh International (translation 20) and Abubakar Mahmoud Gumi (translation 32); each entry links to Quran.com for the full text. Gemini is not used to create or alter dua text.
 
 Set `APP_ENV=production`, `SECRET_KEY` to a generated secret, `PUBLIC_BASE_URL` to the deployed HTTPS origin, `ALLOWED_ORIGINS` to the allowed frontend origin(s), and `SESSION_COOKIE_SECURE=true` for HTTPS. The app refuses to start in production without `SECRET_KEY`. If the frontend and API are served by this same service, the frontend uses the current origin for API requests.
 
