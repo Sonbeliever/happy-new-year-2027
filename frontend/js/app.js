@@ -1,4 +1,4 @@
-const API_BASE = document.body.dataset.apiBase || "http://localhost:5000";
+const API_BASE = document.body.dataset.apiBase || location.origin;
 window.NewYearApp = { API_BASE, visitorId: localStorage.getItem("ny-visitor") || crypto.randomUUID() };
 localStorage.setItem("ny-visitor", window.NewYearApp.visitorId);
 

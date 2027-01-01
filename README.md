@@ -48,6 +48,14 @@ py -m pytest tests -q
 
 ## Deployment
 
-Use the Render Web Service for Flask and Render PostgreSQL for the database. Deploy the frontend and backend together for this initial setup, or split the frontend to a Render Static Site and configure `ALLOWED_ORIGINS` and `PUBLIC_BASE_URL` accordingly.
+The existing Render Web Service serves both Flask and the frontend. Use:
 
-Set all real secrets in the Render environment. Never commit `.env` or put credentials in frontend JavaScript.
+- Build command: `pip install -r backend/requirements.txt`
+- Start command: `gunicorn backend.run:app`
+- Health check path: `/api/health`
+
+Set `DATABASE_URL` to the existing Render PostgreSQL internal connection string. The application maps Render's `postgres://` or `postgresql://` URL to the installed psycopg 3 driver. Do not use the localhost URL from `.env.example` in production.
+
+Set `APP_ENV=production`, `SECRET_KEY` to a generated secret, `PUBLIC_BASE_URL` to the deployed HTTPS origin, `ALLOWED_ORIGINS` to the allowed frontend origin(s), and `SESSION_COOKIE_SECURE=true` for HTTPS. The app refuses to start in production without `SECRET_KEY`. If the frontend and API are served by this same service, the frontend uses the current origin for API requests.
+
+Keep all real secrets in the Render environment. Never commit `.env` or put credentials in frontend JavaScript. Apply database migrations only after reviewing the existing database schema and migration state; do not initialize a second database for an existing deployment.

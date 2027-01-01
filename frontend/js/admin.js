@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:5000";
+const API_BASE = document.body.dataset.apiBase || location.origin;
 
 const loginPanel = document.querySelector("#login-panel");
 const dashboard = document.querySelector("#dashboard");
