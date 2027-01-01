@@ -112,6 +112,37 @@ a { color: inherit; }
 .share-actions { max-width:680px; margin:20px auto 0; padding:20px; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--glass); }
 .share-link-label { display:grid; gap:8px; margin-bottom:16px; color:var(--muted); font-size:12px; font-weight:700; }
 .share-action-buttons { display:flex; flex-wrap:wrap; gap:10px; }
+.recipient-controls { position:fixed; z-index:6; top:16px; right:16px; display:flex; gap:8px; }
+.experience-status { position:fixed; z-index:6; left:16px; right:16px; bottom:12px; margin:0; color:var(--gold-light); text-align:center; font-size:12px; }
+.recipient-experience { min-height:100svh; position:relative; z-index:2; display:grid; place-items:center; overflow:hidden; }
+.recipient-stage { width:min(100%,900px); min-height:100svh; margin:auto; padding:100px 24px 70px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.recipient-stage[hidden] { display:none; }
+.welcome-screen { background:radial-gradient(ellipse at 50% 42%,rgba(223,180,91,.12),transparent 48%); }
+.welcome-screen h1 { margin:12px 0 18px; font-family:var(--font-display); font-size:clamp(48px,9vw,100px); line-height:.9; letter-spacing:-.04em; }
+.welcome-screen h1 strong { display:block; color:var(--gold-light); font-size:1.35em; font-weight:600; }
+.welcome-name { display:block; margin-top:18px; color:var(--gold); font-size:.55em; letter-spacing:.01em; overflow-wrap:anywhere; }
+.welcome-subtitle { max-width:520px; margin:0 0 28px; color:var(--muted); font-size:clamp(15px,2vw,19px); }
+.letter-screen { overflow:visible; }
+.letter-screen > h1 { margin:12px 0; font-family:var(--font-display); font-size:clamp(38px,6vw,64px); line-height:1; overflow-wrap:anywhere; }
+.envelope { width:min(420px,84vw); height:270px; position:relative; margin:36px auto 4px; cursor:pointer; perspective:900px; outline:none; }
+.envelope:focus-visible { border-radius:12px; box-shadow:0 0 0 3px var(--gold-light); }
+.envelope-back { position:absolute; inset:30px 0 0; border:1px solid var(--line); background:linear-gradient(145deg,#1c1d24,#0b0c10); box-shadow:var(--shadow); }
+.envelope-letter { position:absolute; left:24px; right:24px; bottom:18px; height:220px; overflow:auto; padding:24px; border-radius:10px; background:#f5eddc; color:#17120b; transform:translateY(20px); transition:transform .9s .35s ease; z-index:2; }
+.envelope.open .envelope-letter { transform:translateY(-115px); }
+.letter-name { color:#8f6925; font-family:var(--font-display); font-size:23px; }
+.envelope-note { color:#4c4230; font-size:13px; }
+.envelope-flap { position:absolute; left:0; right:0; top:30px; height:210px; clip-path:polygon(0 0,50% 58%,100% 0); background:linear-gradient(145deg,#b88d3b,#eed58d); transform-origin:top; transition:transform .8s ease; z-index:3; }
+.envelope.open .envelope-flap { transform:rotateX(180deg); }
+.envelope-front { position:absolute; left:0; right:0; bottom:0; height:180px; clip-path:polygon(0 100%,0 0,50% 58%,100% 0,100% 100%); background:linear-gradient(145deg,#a77b2e,#dfb45b); z-index:3; pointer-events:none; }
+.letter-prompt { margin:10px 0 18px; color:var(--gold-light); letter-spacing:.17em; font-size:11px; font-weight:700; }
+.letter-prompt p { margin:0; }
+.letter-arrow { display:block; margin-bottom:4px; font-size:24px; animation:pointDown 1.15s ease-in-out infinite; }
+.wish-reveal { width:min(100%,700px); margin:70px auto 0; padding:clamp(24px,5vw,44px); border:1px solid var(--line); border-radius:var(--radius-lg); background:linear-gradient(145deg,rgba(24,27,38,.94),rgba(10,12,18,.92)); box-shadow:var(--shadow); }
+.wish-reveal[hidden] { display:none; }
+.wish-reveal.visible { display:block; animation:rise .8s ease both; }
+.wish-reveal h2 { color:var(--gold-light); font-family:var(--font-display); font-size:clamp(34px,6vw,58px); }
+.wish-message { margin:20px auto 28px; font-family:var(--font-display); font-size:clamp(22px,4vw,34px); line-height:1.45; white-space:pre-line; }
+#fireworks-canvas { position:fixed; inset:0; z-index:1; width:100%; height:100%; pointer-events:none; }
 .wish-form { padding:32px; border-radius:var(--radius-lg); }
 .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:22px; }
 .form-grid label { display:grid; gap:8px; color:var(--muted); font-size:12px; font-weight:700; }

@@ -46,6 +46,10 @@ flask db upgrade
 py -m pytest tests -q
 ```
 
+## Recipient music asset
+
+The recipient page does not bundle third-party audio. To enable its user-controlled music button, add a licensed or original track at `frontend/audio/celebration.mp3`. Playback starts only after the recipient presses Play; if the asset is absent, the page reports that music is unavailable.
+
 ## Deployment
 
 The existing Render Web Service serves both Flask and the frontend. Use:

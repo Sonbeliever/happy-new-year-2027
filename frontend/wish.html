@@ -3,66 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>New Year 2027 wish for {{recipient_name}}</title>
   <meta name="description" content="{{generated_message}}">
   <meta property="og:title" content="A special New Year 2027 wish for {{recipient_name}}">
   <meta property="og:description" content="{{generated_message}}">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
+  <title>New Year 2027 wish for {{recipient_name}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/animations.css">
   <link rel="stylesheet" href="/css/responsive.css">
-  <style>
-    .envelope-stage { min-height:100svh; display:grid; place-items:center; padding:100px 20px 40px; text-align:center; }
-    .envelope { width:min(420px,84vw); height:270px; position:relative; margin:30px auto 38px; cursor:pointer; perspective:900px; }
-    .envelope-back { position:absolute; inset:30px 0 0; border:1px solid var(--line); background:linear-gradient(145deg,#1c1d24,#0b0c10); box-shadow:var(--shadow); }
-    .envelope-flap { position:absolute; left:0; right:0; top:30px; height:210px; clip-path:polygon(0 0,50% 58%,100% 0); background:linear-gradient(145deg,#b88d3b,#eed58d); transform-origin:top; transition:transform .8s ease; z-index:3; }
-    .envelope.open .envelope-flap { transform:rotateX(180deg); }
-    .envelope-letter { position:absolute; left:24px; right:24px; bottom:18px; height:220px; border-radius:10px; background:#f5eddc; color:#17120b; padding:24px; transform:translateY(20px); transition:transform .9s .35s ease; z-index:2; overflow:auto; }
-    .envelope.open .envelope-letter { transform:translateY(-115px); }
-    .letter-name { color:#8f6925; font-family:var(--font-display); font-size:23px; }
-    .letter-message { font-family:var(--font-display); font-size:19px; line-height:1.35; }
-    .wish-reveal { display:none; max-width:620px; margin-inline:auto; }
-    .wish-reveal.visible { display:block; animation:rise .8s ease both; }
-  </style>
 </head>
 <body>
-  <main class="envelope-stage">
-    <div>
-      <p class="eyebrow">A special message arrived</p>
-      <h1 style="font-family:var(--font-display);font-size:clamp(42px,8vw,72px);margin:12px 0">You have received a New Year message</h1>
-      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open your New Year message">
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <div class="recipient-controls" aria-label="Experience controls">
+    <button class="effects-toggle" id="effects-toggle" type="button" aria-pressed="false">Effects on</button>
+    <button class="effects-toggle" id="music-toggle" type="button" aria-pressed="false">Play music</button>
+  </div>
+  <p class="experience-status" id="experience-status" role="status" aria-live="polite"></p>
+
+  <main class="recipient-experience">
+    <div class="recipient-stage welcome-screen" id="welcome-stage" aria-labelledby="welcome-title">
+      <p class="eyebrow">A celebration made just for you</p>
+      <h1 id="welcome-title">HAPPY NEW YEAR <strong>2027</strong><span class="welcome-name">{{recipient_name}}</span></h1>
+      <p class="welcome-subtitle">A new year. A special message. A moment just for you.</p>
+      <button class="button button-primary" id="continue-to-letter" type="button">Continue to your special letter</button>
+    </div>
+
+    <div class="recipient-stage letter-screen" id="letter-stage" aria-labelledby="letter-title" hidden>
+      <p class="eyebrow">A little surprise is waiting</p>
+      <h1 id="letter-title">A special message from {{sender_name}}</h1>
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open your New Year letter">
         <div class="envelope-back"></div>
         <div class="envelope-letter">
           <p class="letter-name">{{recipient_name}}</p>
+          <p class="envelope-note">A New Year wish, chosen just for you.</p>
         </div>
         <div class="envelope-flap"></div>
+        <div class="envelope-front"></div>
       </div>
-      <button class="button button-primary" id="open-wish" type="button">Open Your Message</button>
-      <article class="wish-reveal" id="wish-reveal">
-        <p class="eyebrow">From {{sender_name}}</p>
-        <h2 style="font-family:var(--font-display);font-size:44px">Dear {{recipient_name}}</h2>
-        <p style="font-family:var(--font-display);font-size:26px">{{generated_message}}</p>
-        <a class="button button-primary" href="/create">Create and share another wish</a>
+      <div class="letter-prompt" aria-hidden="true">
+        <span class="letter-arrow">↓</span>
+        <p>OPEN YOUR SPECIAL LETTER</p>
+      </div>
+      <button class="button button-primary" id="open-wish" type="button">Open your special letter</button>
+
+      <article class="wish-reveal" id="wish-reveal" aria-labelledby="wish-title" hidden>
+        <p class="eyebrow">With warm wishes from {{sender_name}}</p>
+        <h2 id="wish-title" tabindex="-1">Dear {{recipient_name}}</h2>
+        <p class="wish-message">{{generated_message}}</p>
+        <a class="button button-primary" href="/create">Now make someone else smile — create your wishes</a>
       </article>
     </div>
   </main>
-  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <audio id="celebration-audio" preload="none"></audio>
   <script src="/js/app.js"></script>
-  <script>
-    const envelope = document.querySelector("#envelope");
-    const openButton = document.querySelector("#open-wish");
-    const reveal = document.querySelector("#wish-reveal");
-    function openWish() {
-      envelope.classList.add("open");
-      openButton.hidden = true;
-      setTimeout(() => reveal.classList.add("visible"), 650);
-    }
-    openButton.addEventListener("click", openWish);
-    envelope.addEventListener("click", openWish);
-    envelope.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") openWish();
-    });
-  </script>
+  <script src="/js/wish-page.js"></script>
 </body>
 </html>

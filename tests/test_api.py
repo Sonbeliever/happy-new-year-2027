@@ -68,6 +68,10 @@ def test_personalized_wish_renders_escaped_user_content(client):
     page = client.get(f"/w/{public_id}")
 
     assert page.status_code == 200
+    assert b'id="welcome-stage"' in page.data
+    assert b'id="envelope"' in page.data
+    assert b'id="wish-reveal"' in page.data
+    assert b'id="continue-to-letter"' in page.data
     assert b"&lt;script&gt;alert(2)&lt;/script&gt;" in page.data
     assert b"<script>" not in page.data
 

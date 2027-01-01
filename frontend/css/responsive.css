@@ -39,5 +39,11 @@
   .create-form-card { padding:20px; }
   .carousel-controls .button { min-height:42px; padding:10px 14px; }
   .share-action-buttons { flex-direction:column; }
+  .recipient-controls { top:10px; right:10px; }
+  .recipient-controls .effects-toggle { display:inline-flex; padding:7px 10px; font-size:11px; }
+  .recipient-stage { padding:82px 16px 54px; }
+  .envelope { height:250px; margin-top:28px; }
+  .envelope-letter { height:200px; }
+  .envelope.open .envelope-letter { transform:translateY(-100px); }
   body[dir="rtl"] .nav-links { text-align:right; }
 }
