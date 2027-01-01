@@ -72,6 +72,31 @@ def test_personalized_wish_renders_escaped_user_content(client):
     assert b"<script>" not in page.data
 
 
+def test_create_page_starts_with_categories_and_only_two_name_fields(client):
+    response = client.get("/create")
+
+    assert response.status_code == 200
+    assert b'data-category="father"' in response.data
+    assert b'data-category="teacher"' in response.data
+    assert b'name="senderName"' in response.data
+    assert b'name="recipientName"' in response.data
+    assert b'name="personalMessage"' not in response.data
+
+
+def test_specific_relationship_category_is_accepted(client):
+    response = client.post("/api/wishes", json={
+        "senderName":"Aisha",
+        "recipientName":"Maryam",
+        "recipientCategory":"mother",
+        "language":"en",
+        "wishCategory":"blessings",
+        "personalMessage":"",
+        "generatedMessage":"May the new year bring you peace."
+    })
+
+    assert response.status_code == 201
+
+
 def test_invalid_wish_rejected(client):
     response = client.post("/api/wishes", json={
         "senderName":"",

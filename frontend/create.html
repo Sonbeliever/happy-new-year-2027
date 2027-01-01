@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0f">
+  <meta name="description" content="Create a personal New Year greeting for someone special.">
+  <title>Create a Wish | Happy New Year 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <main class="create-shell">
+    <header class="create-topbar">
+      <a class="brand" href="/" aria-label="Happy New Year 2027 home">
+        <span class="brand-mark">27</span>
+        <span>NEW YEAR</span>
+      </a>
+      <a class="button button-ghost" href="/">Back home</a>
+    </header>
+
+    <p class="eyebrow" id="step-indicator" style="text-align:center">Step 1 of 2</p>
+    <section class="create-step" id="category-step" aria-labelledby="category-title">
+      <div class="create-heading">
+        <h1 id="category-title">Who are you celebrating?</h1>
+        <p>Choose your relationship to make the greeting feel personal.</p>
+      </div>
+      <div class="category-grid" id="category-grid" role="group" aria-label="Choose a relationship">
+        <button class="category-choice" type="button" data-category="family" aria-pressed="false"><span class="category-mark" aria-hidden="true">F</span><span>Family</span></button>
+        <button class="category-choice" type="button" data-category="loved_one" aria-pressed="false"><span class="category-mark" aria-hidden="true">L</span><span>Loved One</span></button>
+        <button class="category-choice" type="button" data-category="father" aria-pressed="false"><span class="category-mark" aria-hidden="true">F</span><span>Father</span></button>
+        <button class="category-choice" type="button" data-category="mother" aria-pressed="false"><span class="category-mark" aria-hidden="true">M</span><span>Mother</span></button>
+        <button class="category-choice" type="button" data-category="friend" aria-pressed="false"><span class="category-mark" aria-hidden="true">F</span><span>Friend</span></button>
+        <button class="category-choice" type="button" data-category="brother" aria-pressed="false"><span class="category-mark" aria-hidden="true">B</span><span>Brother</span></button>
+        <button class="category-choice" type="button" data-category="sister" aria-pressed="false"><span class="category-mark" aria-hidden="true">S</span><span>Sister</span></button>
+        <button class="category-choice" type="button" data-category="mentor" aria-pressed="false"><span class="category-mark" aria-hidden="true">M</span><span>Mentor</span></button>
+        <button class="category-choice" type="button" data-category="teacher" aria-pressed="false"><span class="category-mark" aria-hidden="true">T</span><span>Teacher</span></button>
+        <button class="category-choice" type="button" data-category="colleague" aria-pressed="false"><span class="category-mark" aria-hidden="true">C</span><span>Colleague</span></button>
+        <button class="category-choice" type="button" data-category="general" aria-pressed="false"><span class="category-mark" aria-hidden="true">✦</span><span>General</span></button>
+      </div>
+      <div class="create-actions">
+        <span></span>
+        <button class="button button-primary" id="continue-button" type="button" disabled>Continue</button>
+      </div>
+    </section>
+
+    <section class="create-step" id="names-step" aria-labelledby="names-title" hidden>
+      <div class="create-heading">
+        <h1 id="names-title">Make it personal</h1>
+        <p id="chosen-category"></p>
+      </div>
+      <form class="create-form-card glass-card" id="create-wish-form">
+        <div class="form-grid">
+          <label for="sender-name">Your name
+            <input id="sender-name" name="senderName" type="text" autocomplete="name" maxlength="80" required>
+          </label>
+          <label for="recipient-name">Their name
+            <input id="recipient-name" name="recipientName" type="text" maxlength="80" required>
+          </label>
+        </div>
+        <div class="create-actions">
+          <button class="button button-ghost" id="back-button" type="button">Back</button>
+          <button class="button button-primary" id="generate-button" type="submit">Create your wish</button>
+        </div>
+        <p class="create-status" id="create-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <script src="/js/app.js"></script>
+  <script src="/js/create.js"></script>
+</body>
+</html>

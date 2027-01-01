@@ -81,6 +81,26 @@ a { color: inherit; }
 .glass-card { border:1px solid var(--line); background:linear-gradient(145deg,rgba(24,27,38,.82),rgba(10,12,18,.72)); box-shadow:var(--shadow); backdrop-filter:blur(18px); }
 
 .wish-layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr); gap:24px; }
+.create-promo { display:flex; align-items:center; justify-content:space-between; gap:28px; padding:36px; border-radius:var(--radius-lg); }
+.create-promo h2 { margin:10px 0; font-family:var(--font-display); font-size:clamp(38px,5vw,58px); line-height:1; }
+.create-promo p:last-child { color:var(--muted); margin-bottom:0; }
+.create-shell { width:min(calc(100% - 40px), 900px); margin:0 auto; padding:90px 0 70px; }
+.create-topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:55px; }
+.create-topbar a { text-decoration:none; }
+.create-heading { max-width:650px; margin:0 auto 34px; text-align:center; }
+.create-step[hidden] { display:none; }
+.create-heading h1 { font-family:var(--font-display); font-size:clamp(44px,7vw,72px); line-height:.95; margin:12px 0; }
+.create-heading p:last-child { color:var(--muted); }
+.category-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.category-choice { min-height:115px; display:grid; place-items:center; gap:8px; padding:16px 10px; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--glass); color:var(--ivory); cursor:pointer; transition:border-color .2s,transform .2s,background .2s; }
+.category-choice:hover { transform:translateY(-3px); border-color:rgba(223,180,91,.55); }
+.category-choice[aria-pressed="true"] { border-color:var(--gold); background:rgba(223,180,91,.12); box-shadow:0 0 0 2px rgba(223,180,91,.12); }
+.category-mark { width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--gold-dark); border-radius:50%; color:var(--gold-light); font-family:var(--font-display); font-size:18px; }
+.create-actions { display:flex; justify-content:space-between; gap:12px; margin-top:24px; }
+.create-form-card { max-width:620px; margin:0 auto; padding:30px; border-radius:var(--radius-lg); }
+.create-form-card .form-grid { grid-template-columns:1fr; }
+.create-form-card .form-grid label:last-child { grid-column:auto; }
+.create-status { min-height:26px; margin-top:16px; color:var(--gold-light); }
 .wish-form { padding:32px; border-radius:var(--radius-lg); }
 .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:22px; }
 .form-grid label { display:grid; gap:8px; color:var(--muted); font-size:12px; font-weight:700; }

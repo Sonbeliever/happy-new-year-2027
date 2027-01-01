@@ -23,7 +23,7 @@
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <div class="nav-links" id="nav-links">
-        <a href="#wish">Create wish</a>
+        <a href="/create">Create wish</a>
         <a href="#duas">Du'a</a>
         <a href="#growth">Growth</a>
         <a href="#goals">Goals</a>
@@ -55,7 +55,7 @@
           <div><strong id="seconds">00</strong><span>Seconds</span></div>
         </div>
         <div class="hero-actions">
-          <a class="button button-primary" href="#wish" data-i18n="createWish">Create Your New Year Wish</a>
+          <a class="button button-primary" href="/create" data-i18n="createWish">Create Your New Year Wish</a>
           <a class="button button-ghost" href="#growth" data-i18n="explore">Explore 2027</a>
         </div>
       </div>
@@ -63,70 +63,14 @@
 
     <section class="section" id="wish">
       <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">A message from the heart</p>
-          <h2 data-i18n="wishHeading">Create a Personalized Wish</h2>
-          <p>Make someone feel seen, remembered, and celebrated.</p>
+        <div class="create-promo glass-card">
+          <div>
+            <p class="eyebrow">A message from the heart</p>
+            <h2 data-i18n="wishHeading">Create a Personalized Wish</h2>
+            <p>Choose who you're celebrating, then make a greeting just for them.</p>
+          </div>
+          <a class="button button-primary" href="/create" data-i18n="createWish">Create Your New Year Wish</a>
         </div>
-        <div class="wish-layout">
-          <form class="glass-card wish-form" id="wish-form">
-            <div class="form-grid">
-              <label>Sender's name
-                <input name="senderName" required maxlength="80" placeholder="Your name">
-              </label>
-              <label>Recipient's name
-                <input name="recipientName" required maxlength="80" placeholder="Their name">
-              </label>
-              <label>Recipient category
-                <select name="recipientCategory" required>
-                  <option value="family">Family</option>
-                  <option value="friend">Friend</option>
-                  <option value="loved_one">Loved one</option>
-                  <option value="colleague">Colleague</option>
-                  <option value="mentor">Mentor</option>
-                  <option value="general">General</option>
-                </select>
-              </label>
-              <label>Wish category
-                <select name="wishCategory" required>
-                  <option value="success">Success</option>
-                  <option value="happiness">Happiness</option>
-                  <option value="health">Good health</option>
-                  <option value="knowledge">Knowledge</option>
-                  <option value="provision">Wealth and halal provision</option>
-                  <option value="love">Love and relationships</option>
-                  <option value="guidance">Protection and guidance</option>
-                  <option value="blessings">General blessings</option>
-                </select>
-              </label>
-              <label>Language
-                <select name="language" id="wish-language" required>
-                  <option value="en">English</option>
-                  <option value="ha">Hausa</option>
-                  <option value="ar">Arabic</option>
-                </select>
-              </label>
-              <label>Optional personal message
-                <textarea name="personalMessage" maxlength="500" rows="4" placeholder="Add a few words that only they would understand..."></textarea>
-              </label>
-            </div>
-            <button class="button button-primary" type="submit" id="generate-button">Generate and preview</button>
-          </form>
-
-          <article class="wish-preview glass-card" id="wish-preview" aria-live="polite">
-            <p class="card-kicker">Your preview</p>
-            <div class="preview-content">
-              <p class="preview-recipient">Dear Friend,</p>
-              <p class="preview-message">May 2027 bring you peace, purpose, and beautiful new beginnings.</p>
-              <p class="preview-sender">With warm wishes</p>
-            </div>
-            <div class="preview-actions" hidden id="preview-actions">
-              <button class="button button-ghost" type="button" id="copy-wish">Copy</button>
-              <button class="button button-primary" type="button" id="share-whatsapp">Share on WhatsApp</button>
-            </div>
-          </article>
-        </div>
-        <p class="form-status" id="wish-status" role="status"></p>
       </div>
     </section>
 

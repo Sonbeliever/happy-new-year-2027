@@ -10,6 +10,11 @@ def index():
     return send_from_directory(current_app.static_folder, "index.html")
 
 
+@main_bp.route("/create")
+def create():
+    return send_from_directory(current_app.static_folder, "create.html")
+
+
 @main_bp.route("/admin")
 def admin():
     return send_from_directory(current_app.static_folder, "admin.html")

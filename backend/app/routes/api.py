@@ -12,7 +12,10 @@ from backend.app.models.models import Wish, GoalSubmission, Visitor, PageEvent, 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 CATEGORIES = {
-    "recipient": {"family","friend","loved_one","colleague","mentor","general"},
+    "recipient": {
+        "family", "loved_one", "father", "mother", "friend", "brother",
+        "sister", "mentor", "teacher", "colleague", "general"
+    },
     "wish": {"success","happiness","health","knowledge","provision","love","guidance","blessings"},
     "language": {"en","ha","ar"}
 }
