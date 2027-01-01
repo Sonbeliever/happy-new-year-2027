@@ -24,7 +24,7 @@
       <a class="button button-ghost" href="/">Back home</a>
     </header>
 
-    <p class="eyebrow" id="step-indicator" style="text-align:center">Step 1 of 2</p>
+    <p class="eyebrow" id="step-indicator" style="text-align:center">Step 1 of 3</p>
     <section class="create-step" id="category-step" aria-labelledby="category-title">
       <div class="create-heading">
         <h1 id="category-title">Who are you celebrating?</h1>
@@ -65,10 +65,44 @@
         </div>
         <div class="create-actions">
           <button class="button button-ghost" id="back-button" type="button">Back</button>
-          <button class="button button-primary" id="generate-button" type="submit">Create your wish</button>
+          <button class="button button-primary" id="generate-button" type="submit">Generate six wishes</button>
         </div>
         <p class="create-status" id="create-status" role="status" aria-live="polite"></p>
       </form>
+    </section>
+
+    <section class="create-step" id="carousel-step" aria-labelledby="carousel-title" hidden>
+      <div class="create-heading">
+        <h1 id="carousel-title">Choose your favorite</h1>
+        <p id="carousel-intro">Explore six wishes and choose the one you want to share.</p>
+      </div>
+      <article class="wish-carousel-card" id="wish-card" aria-live="polite">
+        <p class="card-kicker" id="wish-theme"></p>
+        <h2 class="wish-card-recipient" id="wish-recipient"></h2>
+        <p class="wish-card-message" id="wish-message"></p>
+        <p class="wish-card-sender" id="wish-sender"></p>
+        <button class="button button-primary" id="create-link-button" type="button">Create a link for this wish</button>
+      </article>
+      <div class="carousel-controls">
+        <button class="button button-ghost" id="previous-wish" type="button">Previous</button>
+        <span id="wish-position" aria-live="polite">1 of 6</span>
+        <button class="button button-ghost" id="next-wish" type="button">Next</button>
+      </div>
+      <p class="create-status" id="selection-status" role="status" aria-live="polite"></p>
+      <div class="share-actions" id="share-actions" hidden>
+        <p class="create-status" id="share-status" role="status" aria-live="polite"></p>
+        <label class="share-link-label" for="generated-link">Your shareable link
+          <input id="generated-link" type="url" readonly>
+        </label>
+        <div class="share-action-buttons">
+          <a class="button button-primary" id="whatsapp-link" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+          <button class="button button-ghost" id="copy-link-button" type="button">Copy link</button>
+          <a class="button button-ghost" id="open-wish-link">Open greeting</a>
+        </div>
+      </div>
+      <div class="create-actions">
+        <button class="button button-ghost" id="edit-details-button" type="button">Change names</button>
+      </div>
     </section>
   </main>
   <script src="/js/app.js"></script>

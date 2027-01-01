@@ -8,6 +8,7 @@ from sqlalchemy import func
 from werkzeug.security import check_password_hash
 from backend.app.extensions import db, limiter
 from backend.app.models.models import Wish, GoalSubmission, Visitor, PageEvent, ShareEvent
+from backend.app.services.wish_generator import generate_wishes
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -92,6 +93,26 @@ def create_wish():
         db.session.rollback()
         current_app.logger.exception("Could not create wish")
         return jsonify({"error":"Could not save the wish"}), 500
+
+
+@api_bp.route("/wishes/generate", methods=["POST"])
+@limiter.limit("20 per hour")
+def generate_wish_cards():
+    data = request.get_json(silent=True) or {}
+    try:
+        sender = html.unescape(clean_text(data.get("senderName"), 80))
+        recipient = html.unescape(clean_text(data.get("recipientName"), 80))
+        recipient_category = clean_text(data.get("recipientCategory"), 30)
+        language = clean_text(data.get("language"), 10)
+        if recipient_category not in CATEGORIES["recipient"]:
+            raise ValueError("Invalid recipient category")
+        if language not in CATEGORIES["language"]:
+            raise ValueError("Invalid language")
+        return jsonify({
+            "wishes": generate_wishes(sender, recipient, recipient_category, language)
+        })
+    except ValueError as error:
+        return jsonify({"error":str(error)}), 400
 
 
 @api_bp.route("/wishes/<public_id>")

@@ -1,15 +1,39 @@
 (function () {
   const categoryStep = document.querySelector("#category-step");
   const namesStep = document.querySelector("#names-step");
+  const carouselStep = document.querySelector("#carousel-step");
   const stepIndicator = document.querySelector("#step-indicator");
   const categoryButtons = [...document.querySelectorAll(".category-choice")];
   const continueButton = document.querySelector("#continue-button");
   const backButton = document.querySelector("#back-button");
   const form = document.querySelector("#create-wish-form");
   const status = document.querySelector("#create-status");
-  const submitButton = document.querySelector("#generate-button");
+  const generateButton = document.querySelector("#generate-button");
   const categoryText = document.querySelector("#chosen-category");
+  const carouselIntro = document.querySelector("#carousel-intro");
+  const wishCard = document.querySelector("#wish-card");
+  const wishTheme = document.querySelector("#wish-theme");
+  const wishRecipient = document.querySelector("#wish-recipient");
+  const wishMessage = document.querySelector("#wish-message");
+  const wishSender = document.querySelector("#wish-sender");
+  const wishPosition = document.querySelector("#wish-position");
+  const previousButton = document.querySelector("#previous-wish");
+  const nextButton = document.querySelector("#next-wish");
+  const createLinkButton = document.querySelector("#create-link-button");
+  const editDetailsButton = document.querySelector("#edit-details-button");
+  const selectionStatus = document.querySelector("#selection-status");
+  const shareActions = document.querySelector("#share-actions");
+  const shareStatus = document.querySelector("#share-status");
+  const generatedLink = document.querySelector("#generated-link");
+  const whatsappLink = document.querySelector("#whatsapp-link");
+  const copyLinkButton = document.querySelector("#copy-link-button");
+  const openWishLink = document.querySelector("#open-wish-link");
   let selectedCategory = null;
+  let creator = null;
+  let wishes = [];
+  let currentIndex = 0;
+  let savedWish = null;
+  let pointerStartX = null;
 
   const categoryLabels = {
     family: "Family",
@@ -25,33 +49,32 @@
     general: "General"
   };
 
-  const relationshipWishes = {
-    family: "May the year ahead bring your family peace, closeness, and many moments to treasure.",
-    loved_one: "May the year ahead bring you joy, warmth, and beautiful moments together.",
-    father: "May the year ahead bring you health, peace, and the happiness you have given to others.",
-    mother: "May the year ahead return your kindness with joy, comfort, and beautiful days.",
-    friend: "May the year ahead bring new adventures, laughter, and more memories to share.",
-    brother: "May the year ahead bring you strength, happiness, and exciting new opportunities.",
-    sister: "May the year ahead bring you joy, confidence, and every opportunity to shine.",
-    mentor: "May the year ahead bring you continued success and the appreciation you deserve.",
-    teacher: "May the year ahead bring you fulfillment and the joy of seeing your work make a difference.",
-    colleague: "May the year ahead bring rewarding opportunities and success in all you do.",
-    general: "May the year ahead bring peace, purpose, and meaningful new beginnings."
-  };
-
   function getLanguage() {
     const language = localStorage.getItem("ny-language");
     return ["en", "ha", "ar"].includes(language) ? language : "en";
   }
 
-  function createMessage(sender, recipient, language) {
-    if (language === "ha") {
-      return `Barka da sabuwar shekara, ${recipient}! Allah ya sa 2027 ta kawo lafiya, albarka, zaman lafiya, da ci gaba mai amfani. Daga ${sender}.`;
-    }
-    if (language === "ar") {
-      return `كل عام وأنت بخير يا ${recipient}! أتمنى أن يحمل عام 2027 السلام والبركة والفرح والنجاح. مع أطيب التمنيات، ${sender}.`;
-    }
-    return `Dear ${recipient}, ${relationshipWishes[selectedCategory]} Warm wishes, ${sender}.`;
+  function updateWishCard() {
+    const wish = wishes[currentIndex];
+    if (!wish || !creator) return;
+    wishTheme.textContent = wish.theme;
+    wishMessage.textContent = wish.message;
+    wishCard.dir = creator.language === "ar" ? "rtl" : "ltr";
+    wishRecipient.textContent = creator.language === "ar"
+      ? `إلى ${creator.recipientName}`
+      : creator.language === "ha"
+        ? `Ga ${creator.recipientName}`
+        : `For ${creator.recipientName}`;
+    wishSender.textContent = creator.language === "ar"
+      ? `من ${creator.senderName}`
+      : creator.language === "ha"
+        ? `Daga ${creator.senderName}`
+        : `With warm wishes, ${creator.senderName}`;
+    wishPosition.textContent = `${currentIndex + 1} of ${wishes.length}`;
+    previousButton.disabled = currentIndex === 0 || Boolean(savedWish);
+    nextButton.disabled = currentIndex === wishes.length - 1 || Boolean(savedWish);
+    createLinkButton.disabled = Boolean(savedWish);
+    editDetailsButton.disabled = Boolean(savedWish);
   }
 
   categoryButtons.forEach(button => {
@@ -70,14 +93,14 @@
     categoryText.textContent = `A New Year wish for your ${categoryLabels[selectedCategory].toLowerCase()}.`;
     categoryStep.hidden = true;
     namesStep.hidden = false;
-    stepIndicator.textContent = "Step 2 of 2";
+    stepIndicator.textContent = "Step 2 of 3";
     document.querySelector("#sender-name").focus();
   });
 
   backButton.addEventListener("click", () => {
     namesStep.hidden = true;
     categoryStep.hidden = false;
-    stepIndicator.textContent = "Step 1 of 2";
+    stepIndicator.textContent = "Step 1 of 3";
     continueButton.focus();
   });
 
@@ -86,37 +109,145 @@
     if (!form.reportValidity() || !selectedCategory) return;
 
     const formData = new FormData(form);
-    const senderName = formData.get("senderName").trim();
-    const recipientName = formData.get("recipientName").trim();
-    const language = getLanguage();
-    submitButton.disabled = true;
-    status.textContent = "Creating your greeting...";
+    creator = {
+      senderName: formData.get("senderName").trim(),
+      recipientName: formData.get("recipientName").trim(),
+      language: getLanguage()
+    };
+    generateButton.disabled = true;
+    status.textContent = "Creating six personalized wishes...";
+
+    try {
+      const response = await fetch(`${window.NewYearApp.API_BASE}/api/wishes/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          senderName: creator.senderName,
+          recipientName: creator.recipientName,
+          recipientCategory: selectedCategory,
+          language: creator.language
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not generate your wishes.");
+      if (!Array.isArray(result.wishes) || result.wishes.length !== 6 ||
+          result.wishes.some(wish => typeof wish.theme !== "string" || typeof wish.message !== "string")) {
+        throw new Error("The server returned an invalid set of wishes.");
+      }
+      wishes = result.wishes;
+      currentIndex = 0;
+      savedWish = null;
+      selectionStatus.textContent = "";
+      createLinkButton.textContent = "Create a link for this wish";
+      carouselIntro.textContent = `Six wishes for ${categoryLabels[selectedCategory].toLowerCase()}. Choose one to create a shareable link.`;
+      namesStep.hidden = true;
+      carouselStep.hidden = false;
+      shareActions.hidden = true;
+      stepIndicator.textContent = "Step 3 of 3";
+      updateWishCard();
+    } catch (error) {
+      status.textContent = error instanceof Error
+        ? `Your wishes could not be generated. ${error.message}`
+        : "Your wishes could not be generated. Please try again.";
+    } finally {
+      generateButton.disabled = false;
+    }
+  });
+
+  function moveWish(offset) {
+    if (savedWish || wishCard.classList.contains("is-changing")) return;
+    const nextIndex = currentIndex + offset;
+    if (nextIndex < 0 || nextIndex >= wishes.length) return;
+    wishCard.classList.add("is-changing");
+    setTimeout(() => {
+      currentIndex = nextIndex;
+      updateWishCard();
+      wishCard.classList.remove("is-changing");
+    }, 160);
+  }
+
+  previousButton.addEventListener("click", () => moveWish(-1));
+  nextButton.addEventListener("click", () => moveWish(1));
+  wishCard.addEventListener("pointerdown", event => {
+    pointerStartX = event.clientX;
+  });
+  wishCard.addEventListener("pointerup", event => {
+    if (pointerStartX === null) return;
+    const distance = event.clientX - pointerStartX;
+    pointerStartX = null;
+    if (distance > 50) moveWish(-1);
+    if (distance < -50) moveWish(1);
+  });
+  wishCard.addEventListener("pointercancel", () => {
+    pointerStartX = null;
+  });
+
+  editDetailsButton.addEventListener("click", () => {
+    if (savedWish) return;
+    carouselStep.hidden = true;
+    namesStep.hidden = false;
+    stepIndicator.textContent = "Step 2 of 3";
+    document.querySelector("#sender-name").focus();
+  });
+
+  createLinkButton.addEventListener("click", async () => {
+    const wish = wishes[currentIndex];
+    if (!wish || !creator || savedWish) return;
+    createLinkButton.disabled = true;
+    previousButton.disabled = true;
+    nextButton.disabled = true;
+    selectionStatus.textContent = "Saving your selected wish...";
 
     try {
       const response = await fetch(`${window.NewYearApp.API_BASE}/api/wishes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          senderName,
-          recipientName,
+          senderName: creator.senderName,
+          recipientName: creator.recipientName,
           recipientCategory: selectedCategory,
-          language,
+          language: creator.language,
           wishCategory: "blessings",
           personalMessage: "",
-          generatedMessage: createMessage(senderName, recipientName, language)
+          generatedMessage: wish.message
         })
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not save your greeting.");
+      if (!response.ok) throw new Error(result.error || "Could not save your selected wish.");
       if (!/^[a-f0-9]{32}$/.test(result.publicId || "")) {
         throw new Error("The server returned an invalid greeting link.");
       }
-      window.location.assign(`/w/${result.publicId}`);
+
+      savedWish = new URL(`/w/${result.publicId}`, location.origin).href;
+      generatedLink.value = savedWish;
+      openWishLink.href = savedWish;
+      whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(
+        `${wish.message}\n\nOpen your New Year greeting:\n${savedWish}`
+      )}`;
+      selectionStatus.textContent = "";
+      shareStatus.textContent = "Your selected wish is saved. Share its unique link or open the greeting.";
+      shareActions.hidden = false;
+      createLinkButton.textContent = "Link created";
+      updateWishCard();
     } catch (error) {
-      status.textContent = error instanceof Error
-        ? `Your greeting could not be saved. ${error.message}`
-        : "Your greeting could not be saved. Please try again.";
-      submitButton.disabled = false;
+      selectionStatus.textContent = error instanceof Error
+        ? `The wish could not be saved. ${error.message}`
+        : "The wish could not be saved. Please try again.";
+      createLinkButton.disabled = false;
+      previousButton.disabled = currentIndex === 0;
+      nextButton.disabled = currentIndex === wishes.length - 1;
+    }
+  });
+
+  copyLinkButton.addEventListener("click", async () => {
+    if (!savedWish) return;
+    try {
+      await navigator.clipboard.writeText(savedWish);
+      shareStatus.textContent = "Greeting link copied.";
+    } catch {
+      shareStatus.textContent = "Could not access the clipboard. Select and copy the link above.";
+      generatedLink.focus();
+      generatedLink.select();
     }
   });
 })();

@@ -97,6 +97,38 @@ def test_specific_relationship_category_is_accepted(client):
     assert response.status_code == 201
 
 
+def test_generate_wishes_returns_six_distinct_relationship_aware_messages(client):
+    response = client.post("/api/wishes/generate", json={
+        "senderName":"Aisha",
+        "recipientName":"Maryam",
+        "recipientCategory":"mother",
+        "language":"en"
+    })
+
+    assert response.status_code == 200
+    wishes = response.get_json()["wishes"]
+    assert len(wishes) == 6
+    assert len({wish["message"] for wish in wishes}) == 6
+    assert all("Maryam" in wish["message"] and "Aisha" in wish["message"] for wish in wishes)
+    assert all("care and kindness" in wish["message"] for wish in wishes)
+    assert "useful knowledge" in wishes[2]["message"]
+
+
+@pytest.mark.parametrize("language", ["en", "ha", "ar"])
+def test_generate_wishes_supports_all_languages(client, language):
+    response = client.post("/api/wishes/generate", json={
+        "senderName":"Aisha",
+        "recipientName":"Maryam",
+        "recipientCategory":"general",
+        "language":language
+    })
+
+    assert response.status_code == 200
+    wishes = response.get_json()["wishes"]
+    assert len(wishes) == 6
+    assert len({wish["message"] for wish in wishes}) == 6
+
+
 def test_invalid_wish_rejected(client):
     response = client.post("/api/wishes", json={
         "senderName":"",

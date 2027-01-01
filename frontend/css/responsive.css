@@ -37,5 +37,7 @@
   .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
   .category-choice { min-height:100px; }
   .create-form-card { padding:20px; }
+  .carousel-controls .button { min-height:42px; padding:10px 14px; }
+  .share-action-buttons { flex-direction:column; }
   body[dir="rtl"] .nav-links { text-align:right; }
 }

@@ -101,6 +101,17 @@ a { color: inherit; }
 .create-form-card .form-grid { grid-template-columns:1fr; }
 .create-form-card .form-grid label:last-child { grid-column:auto; }
 .create-status { min-height:26px; margin-top:16px; color:var(--gold-light); }
+.wish-carousel-card { max-width:680px; min-height:350px; margin:0 auto; padding:clamp(28px,6vw,58px); display:flex; flex-direction:column; justify-content:center; text-align:center; border:1px solid rgba(223,180,91,.38); border-radius:var(--radius-lg); background:radial-gradient(circle at 50% 0,rgba(223,180,91,.13),transparent 55%),linear-gradient(145deg,#171820,#090a0f); box-shadow:var(--shadow); touch-action:pan-y; transition:opacity .16s ease,transform .16s ease; }
+.wish-carousel-card.is-changing { opacity:0; transform:translateX(12px); }
+.wish-carousel-card .card-kicker { margin:0 0 16px; }
+.wish-card-recipient { margin:0 0 16px; color:var(--gold-light); font-family:var(--font-display); font-size:clamp(28px,5vw,42px); }
+.wish-card-message { margin:0 auto 20px; max-width:540px; font-family:var(--font-display); font-size:clamp(22px,3.8vw,32px); line-height:1.35; }
+.wish-card-sender { margin:0 0 26px; color:var(--muted); }
+.carousel-controls { max-width:680px; margin:18px auto 0; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.carousel-controls span { color:var(--gold-light); font-size:13px; font-variant-numeric:tabular-nums; }
+.share-actions { max-width:680px; margin:20px auto 0; padding:20px; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--glass); }
+.share-link-label { display:grid; gap:8px; margin-bottom:16px; color:var(--muted); font-size:12px; font-weight:700; }
+.share-action-buttons { display:flex; flex-wrap:wrap; gap:10px; }
 .wish-form { padding:32px; border-radius:var(--radius-lg); }
 .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:22px; }
 .form-grid label { display:grid; gap:8px; color:var(--muted); font-size:12px; font-weight:700; }
