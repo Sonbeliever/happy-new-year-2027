@@ -36,6 +36,7 @@ def wish_share_preview(public_id):
         wish.public_id,
         html.unescape(wish.recipient_name),
         html.unescape(wish.sender_name),
+        wish.recipient_category,
     )
     return Response(
         image.getvalue(),
@@ -86,6 +87,7 @@ def personalized_wish(public_id):
     replacements = {
         "{{recipient_name}}": recipient_value,
         "{{sender_name}}": sender_value,
+        "{{recipient_category}}": wish.recipient_category,
         "{{wish_title}}": title,
         "{{generated_message}}": message,
         "{{supplication_notice}}": supplication_notice,

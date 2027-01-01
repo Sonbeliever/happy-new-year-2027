@@ -65,6 +65,19 @@
     personal_dua: "Original personal supplication",
     custom: "Custom wish or supplication"
   };
+  const visualThemes = {
+    loved_one: { symbols: ["♥", "❦", "♥"], label: "romantic" },
+    family: { symbols: ["⌂", "♥", "⌂"], label: "family" },
+    father: { symbols: ["◆", "♜", "◆"], label: "father" },
+    mother: { symbols: ["❀", "♥", "❀"], label: "mother" },
+    friend: { symbols: ["★", "☺", "★"], label: "friend" },
+    brother: { symbols: ["◆", "✦", "◆"], label: "brother" },
+    sister: { symbols: ["❀", "✦", "❀"], label: "sister" },
+    mentor: { symbols: ["✦", "↑", "✦"], label: "mentor" },
+    teacher: { symbols: ["▣", "✦", "▣"], label: "teacher" },
+    colleague: { symbols: ["◆", "✓", "◆"], label: "colleague" },
+    general: { symbols: ["✦", "★", "✦"], label: "general" }
+  };
 
   function getLanguage() {
     const language = localStorage.getItem("ny-language");
@@ -74,6 +87,14 @@
   function updateWishCard() {
     const wish = wishes[currentIndex];
     if (!wish || !creator) return;
+    const theme = visualThemes[selectedCategory] || visualThemes.general;
+    wishCard.dataset.category = selectedCategory || "general";
+    wishCard.dataset.arrangement = String(currentIndex % 3);
+    wishCard.setAttribute("aria-label", `${theme.label} wish card, ${currentIndex + 1} of ${wishes.length}`);
+    wishCard.querySelectorAll(".wish-decor").forEach((decor, index) => {
+      decor.textContent = theme.symbols[index];
+      decor.style.setProperty("--decor-delay", `${index * 140}ms`);
+    });
     wishTheme.textContent = wish.style || wish.theme;
     wishTitle.textContent = wish.title;
     wishMessage.textContent = wish.message;

@@ -1,6 +1,7 @@
 @keyframes rise { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
 @keyframes pulseGold { 50% { filter:drop-shadow(0 0 18px rgba(223,180,91,.42)); } }
 @keyframes pointDown { 50% { transform:translateY(7px); } }
+@keyframes decorFloat { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-5px) scale(1.04); } }
 .hero-content { animation:rise .9s cubic-bezier(.2,.75,.25,1) both; }
 .hero h1 strong { animation:pulseGold 3.5s ease-in-out infinite; }
 .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s ease,transform .7s ease; }

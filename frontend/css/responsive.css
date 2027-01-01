@@ -36,6 +36,9 @@
   .create-topbar { margin-bottom:38px; }
   .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
   .category-choice { min-height:100px; }
+  .wish-card-decorations { inset:10px 10px auto; }
+  .wish-decor { width:32px; height:32px; font-size:16px; }
+  .wish-decor-center { width:40px; height:40px; font-size:20px; }
   .create-form-card { padding:20px; }
   .carousel-controls .button { min-height:42px; padding:10px 14px; }
   .share-action-buttons { flex-direction:column; }

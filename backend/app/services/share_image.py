@@ -65,29 +65,53 @@ def _draw_firework(draw, x, y, radius, seed):
         )
 
 
-def create_share_image(public_id, recipient_name, sender_name):
+THEMES = {
+    "loved_one": {"background": (35, 10, 20), "accent": "#d58f9f", "gold": "#efcf9a", "symbol": "♥"},
+    "family": {"background": (38, 24, 16), "accent": "#dba878", "gold": "#f0d59a", "symbol": "⌂"},
+    "father": {"background": (12, 25, 38), "accent": "#7893aa", "gold": "#d8b66a", "symbol": "◆"},
+    "mother": {"background": (42, 22, 31), "accent": "#dba1ad", "gold": "#efdaaa", "symbol": "❀"},
+    "friend": {"background": (24, 27, 18), "accent": "#dd9d50", "gold": "#f3d990", "symbol": "★"},
+    "brother": {"background": (12, 28, 35), "accent": "#77a1a8", "gold": "#ddb95f", "symbol": "◆"},
+    "sister": {"background": (38, 18, 42), "accent": "#c999b7", "gold": "#efd58f", "symbol": "❀"},
+    "mentor": {"background": (10, 22, 38), "accent": "#718db0", "gold": "#e0be67", "symbol": "✦"},
+    "teacher": {"background": (13, 30, 43), "accent": "#8da9b5", "gold": "#dfc270", "symbol": "▣"},
+    "colleague": {"background": (15, 24, 29), "accent": "#86a0a5", "gold": "#d8ba69", "symbol": "✓"},
+    "general": {"background": (8, 9, 13), "accent": "#a97a2e", "gold": "#f0d48a", "symbol": "✦"},
+}
+
+
+def create_share_image(public_id, recipient_name, sender_name, recipient_category="general"):
+    theme = THEMES.get(recipient_category, THEMES["general"])
     seed = int(hashlib.sha256(public_id.encode("ascii")).hexdigest()[:8], 16)
     image = Image.new("RGB", (WIDTH, HEIGHT))
     draw = ImageDraw.Draw(image)
+    base = theme["background"]
     for y in range(HEIGHT):
-        shade = 7 + int(9 * (1 - abs(y - HEIGHT / 2) / (HEIGHT / 2)))
-        draw.line((0, y, WIDTH, y), fill=(shade, shade, shade + 5))
+        shade = y / HEIGHT
+        draw.line((0, y, WIDTH, y), fill=tuple(
+            int(channel + (18 - channel) * shade * 0.15)
+            for channel in base
+        ))
 
     _draw_firework(draw, 125, 118, 64, seed)
     _draw_firework(draw, 1075, 120, 76, seed >> 4)
     _draw_firework(draw, 180, 492, 40, seed >> 8)
     _draw_firework(draw, 1020, 488, 42, seed >> 12)
+    symbol = theme["symbol"]
+    symbol_font = _font(38, bold=True)
+    draw.text((118, 210), symbol, font=symbol_font, fill=theme["accent"], anchor="mm")
+    draw.text((1082, 210), symbol, font=symbol_font, fill=theme["accent"], anchor="mm")
 
     draw.rounded_rectangle(
         (34, 34, WIDTH - 34, HEIGHT - 34),
         radius=28,
-        outline="#8b672b",
+        outline=theme["gold"],
         width=2,
     )
     draw.rounded_rectangle(
         (47, 47, WIDTH - 47, HEIGHT - 47),
         radius=22,
-        outline="#332814",
+        outline=theme["accent"],
         width=1,
     )
 
@@ -96,7 +120,7 @@ def create_share_image(public_id, recipient_name, sender_name):
         (WIDTH // 2, 137),
         headline,
         font=_fit_font(draw, headline, 880, 48, bold=True, serif=True),
-        fill="#f0d48a",
+        fill=theme["gold"],
         anchor="mm",
     )
     draw.line((365, 181, 835, 181), fill="#a97a2e", width=2)
@@ -118,7 +142,7 @@ def create_share_image(public_id, recipient_name, sender_name):
     )
 
     button = (370, 442, 830, 510)
-    draw.rounded_rectangle(button, radius=18, fill="#d3a84f", outline="#f2db9d", width=2)
+    draw.rounded_rectangle(button, radius=18, fill=theme["gold"], outline=theme["accent"], width=2)
     call_to_action = "OPEN YOUR SPECIAL LETTER"
     draw.text(
         (WIDTH // 2, 476),

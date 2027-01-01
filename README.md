@@ -31,6 +31,7 @@ PostgreSQL is the production database. For local-only development, leave `DATABA
 - Public wish route with server-rendered Open Graph/Twitter metadata and a personalized 1200 x 630 PNG preview
 - Curated Quranic dua collection with Arabic text, cited sources, and concise English/Hausa meanings
 - Six-title, six-message wish carousel with relationship and wish-category personalization
+- Relationship-aware carousel cards and recipient pages using complete category-specific palettes, symbols, and decorative arrangements
 - Optional server-side Gemini generation with strict diversity/content validation and deterministic fallback
 - Secure input validation and rate limiting
 

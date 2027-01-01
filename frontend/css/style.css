@@ -112,8 +112,69 @@ a { color: inherit; }
 .dua-meaning { line-height:1.8; }
 .dua-item a { color:var(--gold-light); font-size:.9rem; }
 .dua-source-note { color:var(--muted); font-size:.84rem; line-height:1.6; }
-.wish-carousel-card { max-width:680px; min-height:350px; margin:0 auto; padding:clamp(28px,6vw,58px); display:flex; flex-direction:column; justify-content:center; text-align:center; border:1px solid rgba(223,180,91,.38); border-radius:var(--radius-lg); background:radial-gradient(circle at 50% 0,rgba(223,180,91,.13),transparent 55%),linear-gradient(145deg,#171820,#090a0f); box-shadow:var(--shadow); touch-action:pan-y; transition:opacity .16s ease,transform .16s ease; }
+.wish-carousel-card { position:relative; max-width:680px; min-height:350px; margin:0 auto; padding:clamp(28px,6vw,58px); display:flex; flex-direction:column; justify-content:center; text-align:center; border:1px solid rgba(223,180,91,.38); border-radius:var(--radius-lg); background:radial-gradient(circle at 50% 0,rgba(223,180,91,.13),transparent 55%),linear-gradient(145deg,#171820,#090a0f); box-shadow:var(--shadow); touch-action:pan-y; transition:opacity .16s ease,transform .16s ease; }
 .wish-carousel-card.is-changing { opacity:0; transform:translateX(12px); }
+.wish-card-decorations { position:absolute; inset:20px 18px auto; height:46px; pointer-events:none; display:flex; justify-content:space-between; align-items:center; }
+.wish-decor { width:38px; height:38px; display:grid; place-items:center; border:1px solid currentColor; border-radius:50%; font-size:20px; opacity:.8; animation:decorFloat 3.2s ease-in-out infinite; animation-delay:var(--decor-delay,0ms); }
+.wish-decor-center { width:48px; height:48px; font-size:24px; }
+.wish-carousel-card[data-arrangement="1"] .wish-decor-left { transform:rotate(-10deg) translateY(8px); }
+.wish-carousel-card[data-arrangement="1"] .wish-decor-right { transform:rotate(10deg) translateY(8px); }
+.wish-carousel-card[data-arrangement="2"] .wish-decor { border-radius:12px 12px 50% 50%; }
+.wish-carousel-card[data-category="loved_one"] { --theme-accent:#d58f9f; --theme-soft:#5a2433; background:radial-gradient(circle at 50% 0,rgba(213,143,159,.25),transparent 58%),linear-gradient(145deg,#5a2433,#18090e 72%); border-color:rgba(213,143,159,.58); }
+.wish-carousel-card[data-category="family"] { --theme-accent:#dba878; --theme-soft:#5b3b29; background:radial-gradient(circle at 50% 0,rgba(219,168,120,.22),transparent 58%),linear-gradient(145deg,#5b3b29,#17100d 72%); border-color:rgba(219,168,120,.52); }
+.wish-carousel-card[data-category="father"] { --theme-accent:#7893aa; --theme-soft:#1b354c; background:radial-gradient(circle at 50% 0,rgba(120,147,170,.20),transparent 58%),linear-gradient(145deg,#1b354c,#090e14 72%); border-color:rgba(120,147,170,.52); }
+.wish-carousel-card[data-category="mother"] { --theme-accent:#dba1ad; --theme-soft:#5a2d3a; background:radial-gradient(circle at 50% 0,rgba(219,161,173,.24),transparent 58%),linear-gradient(145deg,#5a2d3a,#170910 72%); border-color:rgba(219,161,173,.58); }
+.wish-carousel-card[data-category="friend"] { --theme-accent:#dd9d50; --theme-soft:#3e4828; background:radial-gradient(circle at 50% 0,rgba(221,157,80,.22),transparent 58%),linear-gradient(145deg,#3e4828,#10120c 72%); border-color:rgba(221,157,80,.52); }
+.wish-carousel-card[data-category="brother"] { --theme-accent:#77a1a8; --theme-soft:#1d4147; background:radial-gradient(circle at 50% 0,rgba(119,161,168,.20),transparent 58%),linear-gradient(145deg,#1d4147,#091214 72%); border-color:rgba(119,161,168,.52); }
+.wish-carousel-card[data-category="sister"] { --theme-accent:#c999b7; --theme-soft:#4a2a45; background:radial-gradient(circle at 50% 0,rgba(201,153,183,.22),transparent 58%),linear-gradient(145deg,#4a2a45,#120912 72%); border-color:rgba(201,153,183,.52); }
+.wish-carousel-card[data-category="mentor"] { --theme-accent:#718db0; --theme-soft:#1b304d; background:radial-gradient(circle at 50% 0,rgba(113,141,176,.22),transparent 58%),linear-gradient(145deg,#1b304d,#080d16 72%); border-color:rgba(113,141,176,.52); }
+.wish-carousel-card[data-category="teacher"] { --theme-accent:#8da9b5; --theme-soft:#203f50; background:radial-gradient(circle at 50% 0,rgba(141,169,181,.20),transparent 58%),linear-gradient(145deg,#203f50,#091118 72%); border-color:rgba(141,169,181,.52); }
+.wish-carousel-card[data-category="colleague"] { --theme-accent:#86a0a5; --theme-soft:#25424a; background:radial-gradient(circle at 50% 0,rgba(134,160,165,.20),transparent 58%),linear-gradient(145deg,#25424a,#091116 72%); border-color:rgba(134,160,165,.52); }
+.wish-carousel-card[data-category="general"] { --theme-accent:#dfb45b; --theme-soft:#30303a; background:radial-gradient(circle at 50% 0,rgba(223,180,91,.13),transparent 55%),linear-gradient(145deg,#171820,#090a0f); border-color:rgba(223,180,91,.38); }
+.wish-carousel-card .wish-decor { color:var(--theme-accent); background:rgba(8,8,12,.38); box-shadow:0 8px 24px rgba(0,0,0,.18); }
+.recipient-experience::before,
+.recipient-experience::after { content:""; position:absolute; z-index:-1; width:220px; height:220px; border-radius:50%; opacity:.12; filter:blur(4px); pointer-events:none; }
+.recipient-experience::before { left:-110px; top:18%; background:var(--recipient-accent,#dfb45b); }
+.recipient-experience::after { right:-110px; bottom:12%; background:var(--recipient-accent,#dfb45b); }
+body[data-recipient-category="loved_one"] { --recipient-accent:#d58f9f; }
+body[data-recipient-category="family"] { --recipient-accent:#dba878; }
+body[data-recipient-category="father"] { --recipient-accent:#7893aa; }
+body[data-recipient-category="mother"] { --recipient-accent:#dba1ad; }
+body[data-recipient-category="friend"] { --recipient-accent:#dd9d50; }
+body[data-recipient-category="brother"] { --recipient-accent:#77a1a8; }
+body[data-recipient-category="sister"] { --recipient-accent:#c999b7; }
+body[data-recipient-category="mentor"] { --recipient-accent:#718db0; }
+body[data-recipient-category="teacher"] { --recipient-accent:#8da9b5; }
+body[data-recipient-category="colleague"] { --recipient-accent:#86a0a5; }
+body[data-recipient-category="general"] { --recipient-accent:#dfb45b; }
+body[data-recipient-category="loved_one"] .recipient-experience::before { content:"♥"; }
+body[data-recipient-category="loved_one"] .recipient-experience::after { content:"❦"; }
+body[data-recipient-category="family"] .recipient-experience::before { content:"⌂"; }
+body[data-recipient-category="family"] .recipient-experience::after { content:"♥"; }
+body[data-recipient-category="father"] .recipient-experience::before { content:"◆"; }
+body[data-recipient-category="father"] .recipient-experience::after { content:"♜"; }
+body[data-recipient-category="mother"] .recipient-experience::before { content:"❀"; }
+body[data-recipient-category="mother"] .recipient-experience::after { content:"♥"; }
+body[data-recipient-category="friend"] .recipient-experience::before { content:"☺"; }
+body[data-recipient-category="friend"] .recipient-experience::after { content:"★"; }
+body[data-recipient-category="brother"] .recipient-experience::before { content:"◆"; }
+body[data-recipient-category="brother"] .recipient-experience::after { content:"✦"; }
+body[data-recipient-category="sister"] .recipient-experience::before { content:"❀"; }
+body[data-recipient-category="sister"] .recipient-experience::after { content:"✦"; }
+body[data-recipient-category="mentor"] .recipient-experience::before { content:"↑"; }
+body[data-recipient-category="mentor"] .recipient-experience::after { content:"✦"; }
+body[data-recipient-category="teacher"] .recipient-experience::before { content:"▣"; }
+body[data-recipient-category="teacher"] .recipient-experience::after { content:"✦"; }
+body[data-recipient-category="colleague"] .recipient-experience::before { content:"✓"; }
+body[data-recipient-category="colleague"] .recipient-experience::after { content:"◆"; }
+body[data-recipient-category="general"] .recipient-experience::before { content:"✦"; }
+body[data-recipient-category="general"] .recipient-experience::after { content:"★"; }
+.recipient-experience::before,
+.recipient-experience::after { display:grid; place-items:center; color:var(--recipient-accent,#dfb45b); font-size:44px; }
+body[data-recipient-category] .welcome-screen { background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--recipient-accent) 18%,transparent),transparent 48%); }
+body[data-recipient-category] .wish-reveal { border-color:color-mix(in srgb,var(--recipient-accent) 42%,var(--line)); }
+body[data-recipient-category] .wish-reveal h2,
+body[data-recipient-category] .welcome-name { color:var(--recipient-accent); }
 .wish-carousel-card .card-kicker { margin:0 0 16px; }
 .wish-card-recipient { margin:0 0 16px; color:var(--gold-light); font-family:var(--font-display); font-size:clamp(28px,5vw,42px); }
 .wish-card-title { margin:0 0 12px; color:var(--gold-light); font-family:var(--font-display); font-size:clamp(28px,5vw,42px); }

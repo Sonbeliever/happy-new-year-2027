@@ -119,6 +119,7 @@ def test_personalized_wish_has_unique_open_graph_metadata_and_png(client):
     assert b'property="og:type" content="website"' in page.data
     assert f'property="og:url" content="https://happy-new-year.example/w/{public_id}"'.encode() in page.data
     assert f'property="og:image" content="https://happy-new-year.example/w/{public_id}/preview.png"'.encode() in page.data
+    assert b'data-recipient-category="mother"' in page.data
     assert b'name="twitter:card" content="summary_large_image"' in page.data
     assert b"not a verified religious quotation" in page.data
 
@@ -149,6 +150,30 @@ def test_open_graph_metadata_escapes_names(client):
     assert b'&lt;Maryam&gt;' in page.data
     assert b'<Maryam>' not in page.data
     assert b'Aisha &quot;Test&quot;' in page.data
+    assert b'data-recipient-category="mother"' in page.data
+
+
+@pytest.mark.parametrize("category", [
+    "loved_one", "family", "father", "mother", "friend", "brother",
+    "sister", "mentor", "teacher", "colleague", "general",
+])
+def test_category_preview_images_are_generated(client, category):
+    response = client.post("/api/wishes", json={
+        "senderName": "Aisha",
+        "recipientName": "Maryam",
+        "recipientCategory": category,
+        "language": "en",
+        "wishCategory": "blessings",
+        "personalMessage": "",
+        "generatedMessage": "A Warm New Year\nMay your year be bright.",
+    })
+    public_id = response.get_json()["publicId"]
+    page = client.get(f"/w/{public_id}")
+    image = client.get(f"/w/{public_id}/preview.png")
+
+    assert f'data-recipient-category="{category}"'.encode() in page.data
+    assert image.status_code == 200
+    assert Image.open(BytesIO(image.data)).size == (1200, 630)
 
 
 def test_create_page_starts_with_categories_and_only_two_name_fields(client):
