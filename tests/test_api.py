@@ -7,9 +7,17 @@ import pytest
 from PIL import Image
 from backend.app import create_app
 from backend.app.extensions import db
-from backend.app.models.models import GreetingRequest, GreetingVisit, Wish
+from backend.app.models.models import (
+    AppSetting,
+    GreetingRequest,
+    GreetingVisit,
+    PageEvent,
+    Visitor,
+    Wish,
+)
 from backend.app.services import gemini_wish_generator
 from backend.app.services.gemini_wish_generator import GeminiGenerationError
+from backend.app.services.visitor_analytics import VISITOR_ANALYTICS_SETTING
 from werkzeug.security import generate_password_hash
 
 
@@ -36,6 +44,16 @@ def app():
 @pytest.fixture()
 def client(app):
     return app.test_client()
+
+
+def set_visitor_analytics(app, enabled):
+    with app.app_context():
+        setting = db.session.get(AppSetting, VISITOR_ANALYTICS_SETTING)
+        if setting is None:
+            setting = AppSetting(key=VISITOR_ANALYTICS_SETTING)
+            db.session.add(setting)
+        setting.value = "true" if enabled else "false"
+        db.session.commit()
 
 
 def test_health(client):
@@ -119,6 +137,7 @@ def test_greeting_creation_is_reported_and_idempotent(client, app):
 def test_recipient_visits_record_device_and_only_collect_ip_with_consent(
     client, app
 ):
+    set_visitor_analytics(app, True)
     created = client.post("/api/wishes", json={
         "senderName": "Aisha",
         "recipientName": "Maryam",
@@ -210,6 +229,7 @@ def test_recipient_visits_record_device_and_only_collect_ip_with_consent(
 def test_admin_analytics_and_csv_exports_are_protected_and_database_backed(
     client, app
 ):
+    set_visitor_analytics(app, True)
     assert client.get("/api/admin/analytics").status_code == 401
     assert client.get("/api/admin/greetings.csv").status_code == 401
     assert client.get("/api/admin/visits.csv").status_code == 401
@@ -313,6 +333,110 @@ def test_admin_analytics_and_csv_exports_are_protected_and_database_backed(
     ]
 
 
+def test_admin_can_enable_and_disable_visitor_analytics(client, app):
+    created = client.post("/api/wishes", json={
+        "senderName": "Aisha",
+        "recipientName": "Maryam",
+        "recipientCategory": "mother",
+        "language": "en",
+        "wishCategory": "blessings",
+        "personalMessage": "",
+        "generatedMessage": "Chosen greeting message.",
+    })
+    public_id = created.get_json()["publicId"]
+    visit_url = f"/api/wishes/{public_id}/visits"
+    visit_payload = {
+        "visitId": str(uuid.uuid4()),
+        "sessionId": str(uuid.uuid4()),
+        "anonymousVisitorId": str(uuid.uuid4()),
+    }
+
+    assert client.get("/api/visitor-analytics/status").get_json() == {
+        "enabled": False
+    }
+    assert b'data-visit-tracking="false"' in client.get(
+        f"/w/{public_id}"
+    ).data
+    assert client.post(visit_url, json=visit_payload).status_code == 403
+    assert client.post(
+        "/api/events",
+        json={
+            "anonymousVisitorId": str(uuid.uuid4()),
+            "eventType": "homepage_visit",
+            "pagePath": "/",
+            "metadata": {},
+        },
+    ).status_code == 403
+    with app.app_context():
+        assert db.session.scalar(
+            db.select(db.func.count()).select_from(GreetingVisit)
+        ) == 0
+        assert db.session.scalar(
+            db.select(db.func.count()).select_from(PageEvent)
+        ) == 0
+        assert db.session.scalar(
+            db.select(db.func.count()).select_from(Visitor)
+        ) == 0
+
+    assert client.put(
+        "/api/admin/visitor-analytics",
+        json={"enabled": True},
+    ).status_code == 401
+    app.config["ADMIN_USERNAME"] = "admin"
+    app.config["ADMIN_PASSWORD_HASH"] = generate_password_hash("test-password")
+    assert client.post(
+        "/api/admin/login",
+        json={"username": "admin", "password": "test-password"},
+    ).status_code == 200
+    enabled = client.put(
+        "/api/admin/visitor-analytics",
+        json={"enabled": True},
+    )
+    assert enabled.status_code == 200
+    assert enabled.get_json()["enabled"] is True
+    assert b'data-visit-tracking="true"' in client.get(
+        f"/w/{public_id}"
+    ).data
+    assert client.post(visit_url, json=visit_payload).status_code == 201
+
+    disabled = client.put(
+        "/api/admin/visitor-analytics",
+        json={"enabled": False},
+    )
+    assert disabled.status_code == 200
+    assert disabled.get_json()["enabled"] is False
+    assert client.get("/api/visitor-analytics/status").get_json() == {
+        "enabled": False
+    }
+    assert b'data-visit-tracking="false"' in client.get(
+        f"/w/{public_id}"
+    ).data
+    assert client.post(
+        visit_url,
+        json={**visit_payload, "visitId": str(uuid.uuid4())},
+    ).status_code == 403
+    assert client.post(
+        "/api/events",
+        json={
+            "anonymousVisitorId": str(uuid.uuid4()),
+            "eventType": "homepage_visit",
+            "pagePath": "/",
+            "metadata": {},
+        },
+    ).status_code == 403
+    assert client.post(
+        f"{visit_url}/{visit_payload['visitId']}/ip-consent",
+        json={"consent": True},
+    ).status_code == 403
+    with app.app_context():
+        assert db.session.scalar(
+            db.select(db.func.count()).select_from(GreetingVisit)
+        ) == 1
+        assert db.session.scalar(
+            db.select(db.func.count()).select_from(PageEvent)
+        ) == 0
+
+
 def test_csv_export_escapes_spreadsheet_formulas():
     from backend.app.routes.api import _csv_safe
 
@@ -343,7 +467,7 @@ def test_personalized_wish_renders_escaped_user_content(client):
     assert b"{{welcome_message}}" not in page.data
     assert page.data.index(b'id="welcome-stage"') < page.data.index(b'id="envelope"')
     assert b'id="audio-toggle"' in page.data
-    assert b'data-visit-tracking="true"' in page.data
+    assert b'data-visit-tracking="false"' in page.data
     assert b'id="welcome-audio"' in page.data
     assert b'id="letter-audio"' in page.data
     assert b"Play celebration sound" not in page.data

@@ -1,6 +1,33 @@
 const API_BASE = document.body.dataset.apiBase || location.origin;
-window.NewYearApp = { API_BASE, visitorId: localStorage.getItem("ny-visitor") || crypto.randomUUID() };
-localStorage.setItem("ny-visitor", window.NewYearApp.visitorId);
+window.NewYearApp = { API_BASE, visitorId: null };
+window.NewYearApp.visitorTrackingReady = (async () => {
+  try {
+    const response = await fetch(`${API_BASE}/api/visitor-analytics/status`, {
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Visitor analytics status is unavailable.");
+    const { enabled } = await response.json();
+    if (enabled !== true) {
+      localStorage.removeItem("ny-visitor");
+      return false;
+    }
+
+    let visitorId = localStorage.getItem("ny-visitor");
+    if (!visitorId || !/^[0-9a-f-]{36}$/i.test(visitorId)) {
+      visitorId = crypto.randomUUID();
+      localStorage.setItem("ny-visitor", visitorId);
+    }
+    window.NewYearApp.visitorId = visitorId;
+    return true;
+  } catch {
+    try {
+      localStorage.removeItem("ny-visitor");
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+    return false;
+  }
+})();
 
 const toast = document.querySelector("#toast");
 function showToast(message) {

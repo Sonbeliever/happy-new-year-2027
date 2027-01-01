@@ -77,7 +77,7 @@ The curated dua catalog is served at `/api/duas`. Its Arabic text and references
 
 PostgreSQL is the source of truth for greeting records and analytics. `Wish` stores the greeting ID, sender, recipient, relationship, selected wish/card, canonical greeting URL, and creation time. `GreetingVisit` stores each recipient open and has foreign keys to both the greeting and the existing anonymous `Visitor` record. Visit IDs make client retries idempotent. Device and browser values are derived from ordinary user-agent strings; no invasive fingerprinting is used.
 
-The recipient visit notice explains the data collection. Visit details are stored without an IP address by default; the IP consent endpoint records the remote address and consent timestamp only after an explicit opt-in. Declining does not prevent the greeting from opening. The admin dashboard and CSV downloads require the configured administrator login. Visitor details are not returned by public routes.
+The administrator can switch visitor analytics on or off from the protected dashboard. It is off by default. When off, public page analytics and recipient visit/device/browser tracking are not written, the recipient notice is hidden, and the API rejects attempts to submit those events. When on, the recipient notice is shown before recipient visit analytics are recorded. IP addresses are never stored unless the visitor explicitly opts in through the notice. Turning tracking off preserves already-recorded data but stops future analytics collection. Core greeting and goal submissions continue to be saved for the application to work. The admin dashboard and CSV downloads require the configured administrator login; visitor details are not returned by public routes.
 
 ### WhatsApp link previews
 

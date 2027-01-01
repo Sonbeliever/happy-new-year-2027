@@ -1,9 +1,13 @@
 (function () {
   const API_BASE = window.NewYearApp?.API_BASE || "http://localhost:5000";
-  const visitorId = window.NewYearApp?.visitorId;
+  const visitorTrackingReady = window.NewYearApp?.visitorTrackingReady
+    || Promise.resolve(false);
 
   async function trackEvent(eventType, metadata = {}) {
     try {
+      if (!await visitorTrackingReady) return;
+      const visitorId = window.NewYearApp?.visitorId;
+      if (!visitorId) return;
       await fetch(`${API_BASE}/api/events`, {
         method:"POST",
         headers:{ "Content-Type":"application/json" },

@@ -34,6 +34,7 @@ def test_initial_migration_adds_analytics_without_losing_existing_greetings():
 
         inspector = sa.inspect(db.engine)
         assert {
+            "app_settings",
             "greeting_requests",
             "greeting_visits",
             "wishes",

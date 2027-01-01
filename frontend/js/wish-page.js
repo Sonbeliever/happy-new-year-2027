@@ -152,8 +152,11 @@
     }
   }
 
-  function startRecipientVisitTracking() {
+  async function startRecipientVisitTracking() {
     if (document.body.dataset.visitTracking !== "true") return;
+    if (!await (window.NewYearApp?.visitorTrackingReady || Promise.resolve(false))) {
+      return;
+    }
     try {
       visitId = createUuid();
       const anonymousVisitorId = window.NewYearApp?.visitorId;

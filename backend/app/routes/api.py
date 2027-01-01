@@ -23,6 +23,7 @@ from sqlalchemy import func
 from werkzeug.security import check_password_hash
 from backend.app.extensions import db, limiter
 from backend.app.models.models import (
+    AppSetting,
     Wish,
     GreetingRequest,
     GoalSubmission,
@@ -37,6 +38,10 @@ from backend.app.services.gemini_wish_generator import (
     generate_gemini_wishes,
 )
 from backend.app.services.wish_generator import generate_wishes
+from backend.app.services.visitor_analytics import (
+    VISITOR_ANALYTICS_SETTING,
+    is_visitor_analytics_enabled,
+)
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 LAGOS_TIMEZONE = ZoneInfo("Africa/Lagos")
@@ -130,6 +135,11 @@ def _lagos_time(value):
 @api_bp.route("/health")
 def health():
     return jsonify({"status":"ok"})
+
+
+@api_bp.route("/visitor-analytics/status")
+def visitor_analytics_status():
+    return jsonify({"enabled": is_visitor_analytics_enabled()})
 
 
 @api_bp.route("/duas")
@@ -325,6 +335,8 @@ def get_wish(public_id):
 @api_bp.route("/wishes/<public_id>/visits", methods=["POST"])
 @limiter.limit("30 per hour")
 def record_recipient_visit(public_id):
+    if not is_visitor_analytics_enabled():
+        return jsonify({"status": "disabled"}), 403
     if not re.fullmatch(r"[a-f0-9]{32}", public_id):
         return jsonify({"error": "Wish not found"}), 404
     wish = db.session.scalar(db.select(Wish).where(Wish.public_id == public_id))
@@ -398,6 +410,8 @@ def record_recipient_visit(public_id):
 )
 @limiter.limit("30 per hour")
 def record_recipient_ip_consent(public_id, visit_id):
+    if not is_visitor_analytics_enabled():
+        return jsonify({"status": "disabled"}), 403
     data = request.get_json(silent=True) or {}
     if data.get("consent") is not True:
         return jsonify({"error": "IP collection requires explicit consent"}), 400
@@ -462,6 +476,8 @@ def create_goal():
 @api_bp.route("/events", methods=["POST"])
 @limiter.limit("120 per hour")
 def create_event():
+    if not is_visitor_analytics_enabled():
+        return jsonify({"status": "disabled"}), 403
     data = request.get_json(silent=True) or {}
     try:
         visitor_id = clean_text(data.get("anonymousVisitorId"), 64)
@@ -608,6 +624,7 @@ def admin_analytics():
         "popularCategories":[
             {"category":row[0],"count":row[1]} for row in categories
         ],
+        "visitorAnalyticsEnabled": is_visitor_analytics_enabled(),
         "greetingsByDate":[
             {"date":str(row[0]),"count":row[1]} for row in greetings_by_date
         ],
@@ -616,6 +633,30 @@ def admin_analytics():
             for event in recent
         ]
     })
+
+
+@api_bp.route("/admin/visitor-analytics", methods=["PUT"])
+@admin_required
+def set_visitor_analytics():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("enabled"), bool):
+        return jsonify({"error": "A boolean enabled value is required"}), 400
+
+    setting = db.session.get(AppSetting, VISITOR_ANALYTICS_SETTING)
+    if setting is None:
+        setting = AppSetting(key=VISITOR_ANALYTICS_SETTING)
+        db.session.add(setting)
+    setting.value = "true" if data["enabled"] else "false"
+    try:
+        db.session.commit()
+    except Exception as error:
+        db.session.rollback()
+        current_app.logger.error(
+            "Could not update visitor analytics setting (%s)",
+            type(error).__name__,
+        )
+        return jsonify({"error": "Could not update visitor analytics"}), 500
+    return jsonify({"enabled": data["enabled"]})
 
 
 def _csv_safe(value):

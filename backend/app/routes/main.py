@@ -7,6 +7,7 @@ from backend.app.models.models import Wish
 from backend.app.extensions import db
 from backend.app.services.share_image import create_share_image
 from backend.app.services.occasion_greetings import build_welcome
+from backend.app.services.visitor_analytics import is_visitor_analytics_enabled
 
 main_bp = Blueprint("main", __name__)
 
@@ -95,7 +96,9 @@ def personalized_wish(public_id):
         "{{sender_name}}": sender_value,
         "{{recipient_category}}": wish.recipient_category,
         "{{public_id}}": wish.public_id,
-        "{{visit_tracking_enabled}}": "true",
+        "{{visit_tracking_enabled}}": str(
+            is_visitor_analytics_enabled()
+        ).lower(),
         "{{welcome_message}}": welcome["message"],
         "{{wish_title}}": title,
         "{{generated_message}}": message,

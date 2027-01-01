@@ -3,6 +3,12 @@ from datetime import datetime, timezone
 from backend.app.extensions import db
 
 
+class AppSetting(db.Model):
+    __tablename__ = "app_settings"
+    key = db.Column(db.String(80), primary_key=True)
+    value = db.Column(db.String(32), nullable=False)
+
+
 class Wish(db.Model):
     __tablename__ = "wishes"
     id = db.Column(db.Integer, primary_key=True)
