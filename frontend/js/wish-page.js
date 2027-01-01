@@ -9,6 +9,9 @@
   const audioToggle = document.querySelector("#audio-toggle");
   const welcomeAudio = document.querySelector("#welcome-audio");
   const letterAudio = document.querySelector("#letter-audio");
+  const visitPrivacy = document.querySelector("#visit-privacy");
+  const allowVisitIp = document.querySelector("#allow-visit-ip");
+  const declineVisitIp = document.querySelector("#decline-visit-ip");
   const canvas = document.querySelector("#fireworks-canvas");
   const context = canvas?.getContext("2d");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -19,6 +22,9 @@
   let welcomePlayPromise = null;
   let letterPlayPromise = null;
   let letterHasOpened = false;
+  let visitId = null;
+  let visitRequest = Promise.resolve(false);
+  let ipConsentPending = false;
 
   function resizeCanvas() {
     if (!canvas || !context) return;
@@ -117,6 +123,88 @@
       });
   }
 
+  function createUuid() {
+    if (!window.crypto) return "";
+    if (window.crypto.randomUUID) return window.crypto.randomUUID();
+    if (!window.crypto.getRandomValues) return "";
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0"))
+      .join("")
+      .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+  }
+
+  function getVisitorSessionId() {
+    let storage;
+    try {
+      storage = window.sessionStorage;
+      const existing = storage.getItem("new-year-visitor-session");
+      if (existing && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(existing)) {
+        return existing;
+      }
+      const generated = createUuid();
+      if (generated) storage.setItem("new-year-visitor-session", generated);
+      return generated;
+    } catch {
+      return "";
+    }
+  }
+
+  function startRecipientVisitTracking() {
+    if (document.body.dataset.visitTracking !== "true") return;
+    try {
+      visitId = createUuid();
+      const anonymousVisitorId = window.NewYearApp?.visitorId;
+      if (!visitId || !anonymousVisitorId) return;
+      visitPrivacy.hidden = false;
+      const sessionId = getVisitorSessionId();
+      const apiBase = window.NewYearApp?.API_BASE || window.location.origin;
+      visitRequest = fetch(`${apiBase}/api/wishes/${document.body.dataset.publicId}/visits`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visitId, sessionId, anonymousVisitorId }),
+        keepalive: true
+      }).then(response => response.ok).catch(() => false);
+    } catch {
+      visitRequest = Promise.resolve(false);
+      status.textContent = "Visit reporting is unavailable; your greeting is unaffected.";
+    }
+  }
+
+  async function allowIpForVisit() {
+    if (!visitId || ipConsentPending) return;
+    ipConsentPending = true;
+    allowVisitIp.disabled = true;
+    const visitRecorded = await visitRequest;
+    if (!visitRecorded) {
+      status.textContent = "Visit reporting is unavailable; your greeting is unaffected.";
+      allowVisitIp.disabled = false;
+      ipConsentPending = false;
+      return;
+    }
+    try {
+      const apiBase = window.NewYearApp?.API_BASE || window.location.origin;
+      const response = await fetch(
+        `${apiBase}/api/wishes/${document.body.dataset.publicId}/visits/${visitId}/ip-consent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ consent: true }),
+          keepalive: true
+        }
+      );
+      if (!response.ok) throw new Error("Could not save IP consent.");
+      visitPrivacy.hidden = true;
+    } catch {
+      status.textContent = "Your greeting is available, but the IP preference could not be saved.";
+      allowVisitIp.disabled = false;
+    } finally {
+      ipConsentPending = false;
+    }
+  }
+
   function onExistingInteraction(event) {
     if (!event.isTrusted || event.target.closest?.("#audio-toggle")) return;
     if (letterHasOpened) {
@@ -177,6 +265,10 @@
       else playWelcomeAudio();
     }
   });
+  allowVisitIp.addEventListener("click", allowIpForVisit);
+  declineVisitIp.addEventListener("click", () => {
+    visitPrivacy.hidden = true;
+  });
 
   welcomeAudio.addEventListener("error", () => {
     status.textContent = "The welcome celebration sound could not be loaded.";
@@ -191,5 +283,6 @@
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas, { passive: true });
   celebrate();
+  startRecipientVisitTracking();
   playWelcomeAudio();
 })();

@@ -1,12 +1,12 @@
 from backend.app import create_app
-from backend.app.extensions import db
+from flask_migrate import upgrade
 
 
 def main():
     app = create_app()
     with app.app_context():
-        db.create_all()
-    print("Database tables checked; missing tables were created.")
+        upgrade(directory="migrations")
+    print("Database migrations applied.")
 
 
 if __name__ == "__main__":

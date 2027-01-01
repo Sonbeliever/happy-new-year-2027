@@ -38,11 +38,10 @@ PostgreSQL is the production database. For local-only development, leave `DATABA
 ## Database migrations
 
 ```powershell
-$env:FLASK_APP="backend.run:app"
-flask db init
-flask db migrate -m "initial schema"
-flask db upgrade
+py -m flask --app backend.run:app db upgrade
 ```
+
+The checked-in migrations are additive and preserve existing greeting and analytics records. Do not run `flask db init` on an existing deployment or use `drop_all`/database resets. Render applies migrations before starting Gunicorn. Production uses the existing PostgreSQL `DATABASE_URL`; SQLite remains available only for local/test development.
 
 ## Tests
 
@@ -63,7 +62,7 @@ The page preloads two original locally generated audio assets: `frontend/audio/w
 The existing Render Web Service serves both Flask and the frontend. Use:
 
 - Build command: `pip install -r backend/requirements.txt`
-- Start command: `./.venv/bin/python -m backend.init_db && ./.venv/bin/gunicorn backend.run:app`
+- Start command: `python -m flask --app backend.run:app db upgrade && gunicorn backend.run:app`
 - Health check path: `/api/health`
 
 Set `DATABASE_URL` to the existing Render PostgreSQL internal connection string. The application maps Render's `postgres://` or `postgresql://` URL to the installed psycopg 3 driver. Do not use the localhost URL from `.env.example` in production.
@@ -74,10 +73,18 @@ Set `GEMINI_API_KEY` in the server environment to enable Gemini-generated wishes
 
 The curated dua catalog is served at `/api/duas`. Its Arabic text and references were checked against the Quran.com API v4 verse endpoint. The English and Hausa display meanings are concise paraphrases cross-checked against Saheeh International (translation 20) and Abubakar Mahmoud Gumi (translation 32); each entry links to Quran.com for the full text. Gemini is not used to create or alter dua text.
 
+### Greeting and visitor analytics
+
+PostgreSQL is the source of truth for greeting records and analytics. `Wish` stores the greeting ID, sender, recipient, relationship, selected wish/card, canonical greeting URL, and creation time. `GreetingVisit` stores each recipient open and has foreign keys to both the greeting and the existing anonymous `Visitor` record. Visit IDs make client retries idempotent. Device and browser values are derived from ordinary user-agent strings; no invasive fingerprinting is used.
+
+The recipient visit notice explains the data collection. Visit details are stored without an IP address by default; the IP consent endpoint records the remote address and consent timestamp only after an explicit opt-in. Declining does not prevent the greeting from opening. The admin dashboard and CSV downloads require the configured administrator login. Visitor details are not returned by public routes.
+
 ### WhatsApp link previews
 
 Every `/w/<public-id>` page is rendered by Flask with personalized `og:title`, `og:description`, `og:url`, and `og:image` metadata plus Twitter large-card tags. Its public `/w/<public-id>/preview.png` route generates a personalized 1200 x 630 PNG; both URLs use the HTTPS `PUBLIC_BASE_URL`. Verify the deployed page and image over HTTPS after a deploy. WhatsApp caches preview scrapes and there is no guaranteed immediate refresh. Wait for the cache to expire or share the same greeting URL with a new query version, for example `https://your-site/w/<public-id>?v=2`; the metadata and image URLs retain that version. The Meta [Sharing Debugger](https://developers.facebook.com/tools/debug/) can confirm what its Open Graph scraper reads, but it does not guarantee WhatsApp has refreshed its own cache.
 
 Set `APP_ENV=production`, `SECRET_KEY` to a generated secret, `PUBLIC_BASE_URL` to the deployed HTTPS origin, `ALLOWED_ORIGINS` to the allowed frontend origin(s), and `SESSION_COOKIE_SECURE=true` for HTTPS. The app refuses to start in production without `SECRET_KEY`. If the frontend and API are served by this same service, the frontend uses the current origin for API requests.
 
-Keep all real secrets in the Render environment. Never commit `.env` or put credentials in frontend JavaScript. The Render start command runs `backend.init_db` before Gunicorn starts. It uses SQLAlchemy `create_all()` to create missing tables in the configured existing database, including tables needed for visitor events; it does not drop tables, delete rows, or alter existing table definitions. Confirm `DATABASE_URL` points to the intended existing database before deploying. For schema changes to existing tables, use reviewed database migrations instead.
+Keep all real secrets in the Render environment. Never commit `.env` or put credentials in frontend JavaScript. Render runs `flask db upgrade` before Gunicorn starts. Confirm `DATABASE_URL` points to the intended existing PostgreSQL database before deploying. Migrations add schema only; they do not drop tables or delete existing rows.
+
+Public pages display the exact footer branding “POWERED BY CODEX CYBERSQUAD.” No company URL is configured, so the branding is not linked.

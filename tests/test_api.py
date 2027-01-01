@@ -1,12 +1,16 @@
+import csv
 import json
-from io import BytesIO
+import uuid
+from io import BytesIO, StringIO
 
 import pytest
 from PIL import Image
 from backend.app import create_app
 from backend.app.extensions import db
+from backend.app.models.models import GreetingRequest, GreetingVisit, Wish
 from backend.app.services import gemini_wish_generator
 from backend.app.services.gemini_wish_generator import GeminiGenerationError
+from werkzeug.security import generate_password_hash
 
 
 class TestConfig:
@@ -76,6 +80,246 @@ def test_create_and_get_wish(client):
     assert fetched.get_json()["generatedMessage"] == "Dear Maryam, may 2027 bring blessings."
 
 
+def test_greeting_creation_is_reported_and_idempotent(client, app):
+    request_id = str(uuid.uuid4())
+    payload = {
+        "senderName": "Aisha & Sam",
+        "recipientName": "Maryam",
+        "recipientCategory": "mother",
+        "language": "en",
+        "wishCategory": "blessings",
+        "personalMessage": "",
+        "generatedMessage": "Chosen card\nMay your year be bright, Maryam.",
+        "cardNumber": 4,
+        "requestId": request_id,
+    }
+
+    created = client.post("/api/wishes", json=payload)
+    retried = client.post("/api/wishes", json=payload)
+
+    assert created.status_code == 201
+    assert retried.status_code == 200
+    assert retried.get_json()["publicId"] == created.get_json()["publicId"]
+    with app.app_context():
+        wishes = db.session.scalars(db.select(Wish)).all()
+        assert len(wishes) == 1
+        assert len(db.session.scalars(db.select(GreetingRequest)).all()) == 1
+        assert wishes[0].sender_name == "Aisha &amp; Sam"
+        assert wishes[0].recipient_name == "Maryam"
+        assert wishes[0].recipient_category == "mother"
+        assert wishes[0].selected_card_number == 4
+        assert wishes[0].generated_message == payload["generatedMessage"]
+        assert wishes[0].greeting_url == f"/w/{created.get_json()['publicId']}"
+
+    changed_payload = dict(payload, cardNumber=3)
+    conflict = client.post("/api/wishes", json=changed_payload)
+    assert conflict.status_code == 409
+
+
+def test_recipient_visits_record_device_and_only_collect_ip_with_consent(
+    client, app
+):
+    created = client.post("/api/wishes", json={
+        "senderName": "Aisha",
+        "recipientName": "Maryam",
+        "recipientCategory": "mother",
+        "language": "en",
+        "wishCategory": "blessings",
+        "personalMessage": "",
+        "generatedMessage": "A chosen message.",
+    })
+    public_id = created.get_json()["publicId"]
+    visit_id = str(uuid.uuid4())
+    session_id = str(uuid.uuid4())
+    anonymous_visitor_id = str(uuid.uuid4())
+    visit_url = f"/api/wishes/{public_id}/visits"
+    client.environ_base["REMOTE_ADDR"] = "198.51.100.24"
+
+    visit = client.post(
+        visit_url,
+        json={
+            "visitId": visit_id,
+            "sessionId": session_id,
+            "anonymousVisitorId": anonymous_visitor_id,
+        },
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
+                "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 "
+                "Mobile/15E148 Safari/604.1"
+            )
+        },
+    )
+    retry = client.post(
+        visit_url,
+        json={
+            "visitId": visit_id,
+            "sessionId": session_id,
+            "anonymousVisitorId": anonymous_visitor_id,
+        },
+    )
+    declined = client.post(
+        f"{visit_url}/{visit_id}/ip-consent",
+        json={"consent": False},
+    )
+
+    assert visit.status_code == 201
+    assert retry.status_code == 200
+    assert declined.status_code == 400
+    with app.app_context():
+        visits = db.session.scalars(db.select(GreetingVisit)).all()
+        assert len(visits) == 1
+        assert visits[0].ip_address is None
+        assert visits[0].device_type == "mobile"
+        assert visits[0].browser == "Safari"
+        assert visits[0].visitor_session_id == session_id
+
+    consented = client.post(
+        f"{visit_url}/{visit_id}/ip-consent",
+        json={"consent": True},
+    )
+    assert consented.status_code == 200
+    with app.app_context():
+        visit_record = db.session.scalar(
+            db.select(GreetingVisit).where(GreetingVisit.visit_id == visit_id)
+        )
+        assert visit_record.ip_address == "198.51.100.24"
+        assert visit_record.ip_consent_at is not None
+
+    second_visit_id = str(uuid.uuid4())
+    second_visit = client.post(
+        visit_url,
+        json={
+            "visitId": second_visit_id,
+            "sessionId": session_id,
+            "anonymousVisitorId": anonymous_visitor_id,
+        },
+    )
+    assert second_visit.status_code == 201
+    with app.app_context():
+        assert db.session.scalar(
+            db.select(db.func.count()).select_from(GreetingVisit)
+        ) == 2
+
+    page = client.get(f"/w/{public_id}")
+    assert page.status_code == 200
+    assert b"Decline IP collection" in page.data
+    assert b"Allow IP for this visit" in page.data
+
+
+def test_admin_analytics_and_csv_exports_are_protected_and_database_backed(
+    client, app
+):
+    assert client.get("/api/admin/analytics").status_code == 401
+    assert client.get("/api/admin/greetings.csv").status_code == 401
+    assert client.get("/api/admin/visits.csv").status_code == 401
+
+    created = client.post("/api/wishes", json={
+        "senderName": "Aisha",
+        "recipientName": "Maryam",
+        "recipientCategory": "mother",
+        "language": "en",
+        "wishCategory": "blessings",
+        "personalMessage": "",
+        "generatedMessage": "Chosen greeting message.",
+        "cardNumber": 2,
+    })
+    public_id = created.get_json()["publicId"]
+    visit_id = str(uuid.uuid4())
+    session_id = str(uuid.uuid4())
+    client.environ_base["REMOTE_ADDR"] = "198.51.100.27"
+    visit_response = client.post(
+        f"/api/wishes/{public_id}/visits",
+        json={
+            "visitId": visit_id,
+            "sessionId": session_id,
+            "anonymousVisitorId": str(uuid.uuid4()),
+        },
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0"
+            )
+        },
+    )
+    assert visit_response.status_code == 201
+    assert client.post(
+        f"/api/wishes/{public_id}/visits/{visit_id}/ip-consent",
+        json={"consent": True},
+    ).status_code == 200
+
+    app.config["ADMIN_USERNAME"] = "admin"
+    app.config["ADMIN_PASSWORD_HASH"] = generate_password_hash("test-password")
+    login = client.post(
+        "/api/admin/login",
+        json={"username": "admin", "password": "test-password"},
+    )
+    assert login.status_code == 200
+
+    analytics = client.get("/api/admin/analytics").get_json()
+    assert analytics["totals"]["wishes"] == 1
+    assert analytics["totals"]["recipientVisits"] == 1
+    assert analytics["totals"]["uniqueGreetingLinksOpened"] == 1
+    assert analytics["totals"]["uniqueVisitorSessions"] == 1
+    assert analytics["popularCategories"] == [{"category": "mother", "count": 1}]
+    assert analytics["greetingsByDate"][0]["count"] == 1
+
+    greeting_export = client.get("/api/admin/greetings.csv")
+    greeting_rows = list(csv.reader(StringIO(greeting_export.get_data(as_text=True))))
+    assert greeting_export.headers["Content-Disposition"].startswith("attachment;")
+    assert greeting_rows[0] == [
+        "Greeting ID",
+        "Created At",
+        "Sender Name",
+        "Recipient Name",
+        "Relationship Category",
+        "Selected Card Number",
+        "Selected Message",
+        "Greeting URL",
+    ]
+    assert greeting_rows[1][0] == public_id
+    assert greeting_rows[1][2:7] == [
+        "Aisha",
+        "Maryam",
+        "mother",
+        "2",
+        "Chosen greeting message.",
+    ]
+    assert greeting_rows[1][7] == f"https://happy-new-year.example/w/{public_id}"
+
+    visits_export = client.get("/api/admin/visits.csv")
+    visit_rows = list(csv.reader(StringIO(visits_export.get_data(as_text=True))))
+    assert visit_rows[0] == [
+        "Visit ID",
+        "Greeting ID",
+        "Visit Date",
+        "Visit Time",
+        "Sender Name",
+        "Recipient Name",
+        "Visitor IP Address",
+        "Device Type",
+        "Browser",
+        "Selected Message",
+        "Visitor Session ID",
+        "IP Consent At",
+    ]
+    assert visit_rows[1][0:2] == [visit_id, public_id]
+    assert visit_rows[1][4:10] == [
+        "Aisha",
+        "Maryam",
+        "198.51.100.27",
+        "desktop",
+        "Google Chrome",
+        "Chosen greeting message.",
+    ]
+
+
+def test_csv_export_escapes_spreadsheet_formulas():
+    from backend.app.routes.api import _csv_safe
+
+    assert _csv_safe("=1+1") == "'=1+1"
+    assert _csv_safe("  @SUM(A1:A2)") == "'  @SUM(A1:A2)"
+
+
 def test_personalized_wish_renders_escaped_user_content(client):
     response = client.post("/api/wishes", json={
         "senderName":"<script>alert(1)</script>",
@@ -99,11 +343,38 @@ def test_personalized_wish_renders_escaped_user_content(client):
     assert b"{{welcome_message}}" not in page.data
     assert page.data.index(b'id="welcome-stage"') < page.data.index(b'id="envelope"')
     assert b'id="audio-toggle"' in page.data
+    assert b'data-visit-tracking="true"' in page.data
     assert b'id="welcome-audio"' in page.data
     assert b'id="letter-audio"' in page.data
     assert b"Play celebration sound" not in page.data
     assert b"&lt;script&gt;alert(2)&lt;/script&gt;" in page.data
     assert b"<script>" not in page.data
+
+
+def test_branding_footer_is_present_without_exposing_backend_credentials(client):
+    created = client.post("/api/wishes", json={
+        "senderName": "Aisha",
+        "recipientName": "Maryam",
+        "recipientCategory": "friend",
+        "language": "en",
+        "wishCategory": "blessings",
+        "personalMessage": "",
+        "generatedMessage": "A chosen message.",
+    })
+    public_id = created.get_json()["publicId"]
+    pages = [
+        client.get("/"),
+        client.get("/create"),
+        client.get(f"/w/{public_id}"),
+    ]
+
+    for page in pages:
+        assert page.status_code == 200
+        assert b"POWERED BY" in page.data
+        assert b"CODEX CYBERSQUAD" in page.data
+
+    frontend_script = client.get("/js/wish-page.js")
+    assert frontend_script.status_code == 200
 
 
 def test_personalized_wish_has_unique_open_graph_metadata_and_png(client):

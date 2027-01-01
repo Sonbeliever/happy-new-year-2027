@@ -30,7 +30,12 @@
   .form-grid label:last-child { grid-column:auto; }
   .dua-grid, .growth-grid, .appreciation-grid { grid-template-columns:1fr; }
   .preview-actions { flex-direction:column; }
-  .footer-inner { flex-direction:column; gap:5px; }
+  .footer-inner { flex-direction:column; gap:8px; }
+  .brand-footer { font-size:9px; letter-spacing:.16em; }
+  .site-footer { padding:20px 14px 24px; }
+  .visit-privacy { width:min(100%,520px); padding:10px 12px; }
+  .visit-privacy-actions { gap:6px; }
+  .visit-privacy-choice { padding:7px 9px; font-size:11px; }
   .card-builder { grid-template-columns:1fr; }
   .create-shell { width:min(calc(100% - 28px), var(--container)); padding-top:76px; }
   .create-topbar { margin-bottom:38px; }

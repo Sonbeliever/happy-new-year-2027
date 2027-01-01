@@ -94,6 +94,8 @@ def personalized_wish(public_id):
         "{{recipient_name}}": recipient_value,
         "{{sender_name}}": sender_value,
         "{{recipient_category}}": wish.recipient_category,
+        "{{public_id}}": wish.public_id,
+        "{{visit_tracking_enabled}}": "true",
         "{{welcome_message}}": welcome["message"],
         "{{wish_title}}": title,
         "{{generated_message}}": message,

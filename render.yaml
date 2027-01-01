@@ -3,7 +3,7 @@ services:
     name: happy-new-year-2027
     runtime: python
     buildCommand: pip install -r backend/requirements.txt
-    startCommand: ./.venv/bin/python -m backend.init_db && ./.venv/bin/gunicorn backend.run:app
+    startCommand: python -m flask --app backend.run:app db upgrade && gunicorn backend.run:app
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION

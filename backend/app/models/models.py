@@ -14,11 +14,22 @@ class Wish(db.Model):
     wish_category = db.Column(db.String(30), nullable=False)
     personal_message = db.Column(db.String(500), nullable=True)
     generated_message = db.Column(db.String(1000), nullable=False)
+    selected_card_number = db.Column(db.Integer, nullable=True)
+    greeting_url = db.Column(db.String(255), nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    visits = db.relationship("GreetingVisit", back_populates="wish")
 
     @staticmethod
     def new_public_id():
         return uuid.uuid4().hex
+
+
+class GreetingRequest(db.Model):
+    __tablename__ = "greeting_requests"
+    request_id = db.Column(db.String(36), primary_key=True)
+    public_id = db.Column(db.String(32), db.ForeignKey("wishes.public_id"), unique=True, nullable=False)
+    request_fingerprint = db.Column(db.String(64), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
 
 class GoalSubmission(db.Model):
@@ -38,6 +49,7 @@ class Visitor(db.Model):
     anonymous_visitor_id = db.Column(db.String(64), unique=True, nullable=False, index=True)
     first_seen_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
     last_seen_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    greeting_visits = db.relationship("GreetingVisit", back_populates="visitor")
 
 
 class PageEvent(db.Model):
@@ -59,3 +71,19 @@ class ShareEvent(db.Model):
     platform = db.Column(db.String(30), nullable=False)
     event_type = db.Column(db.String(50), nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class GreetingVisit(db.Model):
+    __tablename__ = "greeting_visits"
+    id = db.Column(db.Integer, primary_key=True)
+    visit_id = db.Column(db.String(36), unique=True, nullable=False, index=True)
+    wish_id = db.Column(db.Integer, db.ForeignKey("wishes.id"), nullable=False, index=True)
+    visitor_id = db.Column(db.Integer, db.ForeignKey("visitors.id"), nullable=True, index=True)
+    visitor_session_id = db.Column(db.String(36), nullable=True)
+    visited_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    device_type = db.Column(db.String(24), nullable=True)
+    browser = db.Column(db.String(80), nullable=True)
+    ip_address = db.Column(db.String(45), nullable=True)
+    ip_consent_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    wish = db.relationship("Wish", back_populates="visits")
+    visitor = db.relationship("Visitor", back_populates="greeting_visits")

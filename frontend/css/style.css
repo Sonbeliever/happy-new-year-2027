@@ -271,3 +271,12 @@ input:focus, select:focus, textarea:focus { border-color:rgba(223,180,91,.65); b
 .toast.show { transform:translateY(0); opacity:1; }
 footer { border-top:1px solid var(--line); padding:28px 0; color:var(--muted); font-size:12px; }
 .footer-inner { display:flex; justify-content:space-between; }
+.brand-footer { margin:0; color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
+.brand-footer strong { color:var(--gold-light); font-family:var(--font-display); font-size:1.35em; letter-spacing:.12em; text-shadow:0 0 14px rgba(223,180,91,.22); transition:text-shadow .2s ease,color .2s ease; }
+.brand-footer:hover strong { color:#fff0c7; text-shadow:0 0 18px rgba(223,180,91,.42); }
+.site-footer { position:relative; z-index:2; display:flex; justify-content:center; padding:24px 16px 30px; border-top:1px solid var(--line); text-align:center; }
+.visit-privacy { max-width:540px; margin:0 0 18px; padding:12px 14px; border:1px solid rgba(223,180,91,.22); border-radius:12px; background:rgba(15,17,23,.82); color:var(--muted); font-size:12px; }
+.visit-privacy p { margin:0 0 10px; }
+.visit-privacy-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; }
+.visit-privacy-choice { padding:7px 10px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--ivory); font:inherit; cursor:pointer; }
+.visit-privacy-choice:hover, .visit-privacy-choice:focus-visible { border-color:var(--gold); color:var(--gold-light); }

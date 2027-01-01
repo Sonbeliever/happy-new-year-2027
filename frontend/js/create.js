@@ -38,7 +38,21 @@
   let wishes = [];
   let currentIndex = 0;
   let savedWish = null;
+  let creationRequestId = null;
   let pointerStartX = null;
+
+  function createRequestId() {
+    if (!window.crypto) return "";
+    if (window.crypto.randomUUID) return window.crypto.randomUUID();
+    if (!window.crypto.getRandomValues) return "";
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0"))
+      .join("")
+      .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+  }
 
   const categoryLabels = {
     family: "Family",
@@ -220,6 +234,7 @@
     wishCard.classList.add("is-changing");
     setTimeout(() => {
       currentIndex = nextIndex;
+      creationRequestId = null;
       updateWishCard();
       wishCard.classList.remove("is-changing");
     }, 160);
@@ -244,6 +259,7 @@
 
   editDetailsButton.addEventListener("click", () => {
     if (savedWish) return;
+    creationRequestId = null;
     carouselStep.hidden = true;
     namesStep.hidden = false;
     stepIndicator.textContent = "Step 2 of 3";
@@ -259,6 +275,10 @@
     selectionStatus.textContent = "Saving your selected wish...";
 
     try {
+      creationRequestId = creationRequestId || createRequestId();
+      if (!creationRequestId) {
+        throw new Error("Secure request identification is unavailable.");
+      }
       const response = await fetch(`${window.NewYearApp.API_BASE}/api/wishes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -269,6 +289,8 @@
           language: creator.language,
           wishCategory: wishCategory.value,
           personalMessage: "",
+          requestId: creationRequestId,
+          cardNumber: currentIndex + 1,
           generatedMessage: `${wish.title}\n${wish.message}`
         })
       });

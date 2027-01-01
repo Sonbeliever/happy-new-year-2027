@@ -37,6 +37,8 @@ async function loadDashboard() {
     ["Page events", data.totals.pageEvents],
     ["Unique visitors", data.totals.visitors],
     ["Wishes", data.totals.wishes],
+    ["Recipient visits", data.totals.recipientVisits],
+    ["Greeting links opened", data.totals.uniqueGreetingLinksOpened],
     ["Goal submissions", data.totals.goals],
     ["WhatsApp share intents", data.totals.whatsappShareIntents],
     ["Card downloads", data.totals.cardDownloads]

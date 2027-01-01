@@ -3,6 +3,20 @@
   const status = document.querySelector("#wish-status");
   const previewActions = document.querySelector("#preview-actions");
   let currentWish = null;
+  let creationRequestId = null;
+
+  function createRequestId() {
+    if (!window.crypto) return "";
+    if (window.crypto.randomUUID) return window.crypto.randomUUID();
+    if (!window.crypto.getRandomValues) return "";
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0"))
+      .join("")
+      .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+  }
 
   function templates(wishCategory, recipientName, senderName, language) {
     const templatesByLanguage = {
@@ -45,6 +59,10 @@
     button.disabled = true;
 
     try {
+      creationRequestId = creationRequestId || createRequestId();
+      if (!creationRequestId) {
+        throw new Error("Secure request identification is unavailable.");
+      }
       const response = await fetch(`${window.NewYearApp.API_BASE}/api/wishes`, {
         method: "POST",
         headers: { "Content-Type":"application/json" },
@@ -55,6 +73,7 @@
           language: data.language,
           wishCategory: data.wishCategory,
           personalMessage: data.personalMessage,
+          requestId: creationRequestId,
           generatedMessage: data.personalMessage ? `${message}\n\n${data.personalMessage}` : message
         })
       });
@@ -73,6 +92,9 @@
     } finally {
       button.disabled = false;
     }
+  });
+  form?.addEventListener("input", () => {
+    creationRequestId = null;
   });
 
   document.querySelector("#copy-wish")?.addEventListener("click", async () => {

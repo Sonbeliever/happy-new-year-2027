@@ -1,1 +1,9 @@
-from backend.app.models.models import Wish, GoalSubmission, Visitor, PageEvent, ShareEvent
+from backend.app.models.models import (
+    Wish,
+    GreetingRequest,
+    GoalSubmission,
+    Visitor,
+    PageEvent,
+    ShareEvent,
+    GreetingVisit,
+)

@@ -26,7 +26,10 @@
   <link rel="stylesheet" href="/css/animations.css">
   <link rel="stylesheet" href="/css/responsive.css">
 </head>
-<body data-recipient-category="{{recipient_category}}">
+<body
+  data-recipient-category="{{recipient_category}}"
+  data-public-id="{{public_id}}"
+  data-visit-tracking="{{visit_tracking_enabled}}">
   <canvas id="particle-canvas" aria-hidden="true"></canvas>
   <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
 
@@ -47,6 +50,13 @@
       <p class="eyebrow">A celebration made just for you</p>
       <h1 id="welcome-title">HAPPY NEW YEAR <strong>2027</strong><span class="welcome-name">{{recipient_name}}</span></h1>
       <p class="welcome-subtitle">{{welcome_message}}</p>
+      <aside class="visit-privacy" id="visit-privacy" hidden>
+        <p>This greeting visit, its message, and basic device/browser type are recorded in the site database. Your IP address is optional and is saved only if you allow it.</p>
+        <div class="visit-privacy-actions">
+          <button class="visit-privacy-choice" id="decline-visit-ip" type="button">Decline IP collection</button>
+          <button class="visit-privacy-choice" id="allow-visit-ip" type="button">Allow IP for this visit</button>
+        </div>
+      </aside>
       <button class="button button-primary" id="continue-to-letter" type="button">Continue to your special letter</button>
     </div>
 
@@ -78,6 +88,9 @@
     </div>
   </main>
 
+  <footer class="site-footer">
+    <p class="brand-footer">POWERED BY <strong>CODEX CYBERSQUAD</strong></p>
+  </footer>
   <audio id="welcome-audio" src="/audio/welcome-burst.wav" preload="auto"></audio>
   <audio id="letter-audio" src="/audio/letter-music.wav" preload="auto" loop></audio>
   <script src="/js/app.js"></script>
