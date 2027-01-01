@@ -50,9 +50,13 @@ flask db upgrade
 py -m pytest tests -q
 ```
 
-## Recipient music
+## Recipient welcome and audio
 
-The recipient page includes an original, locally generated celebration cue at `frontend/audio/celebration.wav`. The browser preloads it but starts playback only on the visitor's first trusted pointer or keyboard interaction, in keeping with browser autoplay restrictions. A visible control lets the visitor mute, unmute, or retry playback. The audio continues through the welcome, envelope, and letter stages without restarting.
+The recipient welcome is selected when Flask renders `/w/<public-id>`, before the letter is opened. `OCCASION_COUNTRY` defaults to `NG` and `OCCASION_TIMEZONE` to `Africa/Lagos`. Public holiday dates come from Nager.Date; Hijri dates are read from AlAdhan's Gregorian-to-Hijri calendar endpoint, rather than calculated locally. If a provider is unavailable, the page logs the lookup failure and uses a small fallback for fixed Gregorian holidays and Mother's/Father's Day; for Nigeria the Mother's Day fallback follows Mothering Sunday (the fourth Sunday of Lent). It never guesses an Eid date. AlAdhan calendar dates can differ from a local moon-sighting announcement. The timezone and both provider URL templates can be overridden with the `OCCASION_*` environment variables shown in `.env.example`.
+
+When `GEMINI_API_KEY` is configured, a separate short Gemini request creates the occasion-aware welcome using only the verified occasion/date/time context; the six stored wish cards are not regenerated or modified. If Gemini fails or is not configured, a local personalized welcome is used. Welcome generation has a four-second default timeout, configurable with `WELCOME_GEMINI_TIMEOUT_SECONDS`.
+
+The page preloads two original locally generated audio assets: `frontend/audio/welcome-burst.wav` for the opening celebration and `frontend/audio/letter-music.wav` for the letter. It attempts the short burst on page load and retries on an existing welcome interaction if browser autoplay blocks it. Opening the letter stops the burst and starts the separate, softly faded-in soundtrack. The only audio control is a mute/unmute icon; its choice lasts for the current page visit. Browsers may block autoplay, and audio playback is never guaranteed before a user gesture.
 
 ## Deployment
 

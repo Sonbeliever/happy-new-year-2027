@@ -96,6 +96,12 @@ def test_personalized_wish_renders_escaped_user_content(client):
     assert b'id="envelope"' in page.data
     assert b'id="wish-reveal"' in page.data
     assert b'id="continue-to-letter"' in page.data
+    assert b"{{welcome_message}}" not in page.data
+    assert page.data.index(b'id="welcome-stage"') < page.data.index(b'id="envelope"')
+    assert b'id="audio-toggle"' in page.data
+    assert b'id="welcome-audio"' in page.data
+    assert b'id="letter-audio"' in page.data
+    assert b"Play celebration sound" not in page.data
     assert b"&lt;script&gt;alert(2)&lt;/script&gt;" in page.data
     assert b"<script>" not in page.data
 

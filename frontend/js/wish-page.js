@@ -6,14 +6,19 @@
   const openButton = document.querySelector("#open-wish");
   const wishReveal = document.querySelector("#wish-reveal");
   const status = document.querySelector("#experience-status");
-  const musicToggle = document.querySelector("#music-toggle");
-  const audio = document.querySelector("#celebration-audio");
+  const audioToggle = document.querySelector("#audio-toggle");
+  const welcomeAudio = document.querySelector("#welcome-audio");
+  const letterAudio = document.querySelector("#letter-audio");
   const canvas = document.querySelector("#fireworks-canvas");
   const context = canvas?.getContext("2d");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let particles = [];
   let animationFrame = null;
-  let audioUnavailable = false;
+  let audioMuted = false;
+  let welcomeHasPlayed = false;
+  let welcomePlayPromise = null;
+  let letterPlayPromise = null;
+  let letterHasOpened = false;
 
   function resizeCanvas() {
     if (!canvas || !context) return;
@@ -74,46 +79,51 @@
     if (animationFrame === null) animateFireworks();
   }
 
-  function setUnavailableMusic() {
-    audioUnavailable = true;
-    musicToggle.disabled = true;
-    musicToggle.textContent = "Sound unavailable";
-    musicToggle.setAttribute("aria-pressed", "false");
-    status.textContent = "The celebration audio could not be loaded.";
+  function updateAudioControl() {
+    audioToggle.classList.toggle("is-muted", audioMuted);
+    audioToggle.setAttribute("aria-label", audioMuted ? "Unmute sound" : "Mute sound");
+    audioToggle.setAttribute("title", audioMuted ? "Unmute sound" : "Mute sound");
+    audioToggle.setAttribute("aria-pressed", String(audioMuted));
+    welcomeAudio.muted = audioMuted;
+    letterAudio.muted = audioMuted;
   }
 
-  function updateMusicControl() {
-    if (audioUnavailable) return;
-    if (audio.paused) {
-      musicToggle.textContent = "Play celebration sound";
-      musicToggle.setAttribute("aria-pressed", "false");
-      return;
+  function playWelcomeAudio() {
+    if (audioMuted || welcomeHasPlayed || !letterStage.hidden || welcomePlayPromise) return;
+    welcomePlayPromise = welcomeAudio.play()
+      .then(() => {
+        welcomeHasPlayed = true;
+        welcomePlayPromise = null;
+      })
+      .catch(error => {
+        welcomePlayPromise = null;
+        if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+          status.textContent = "The welcome celebration sound could not be played.";
+        }
+      });
+  }
+
+  function playLetterAudio() {
+    if (audioMuted || !letterHasOpened || !letterAudio.paused || letterPlayPromise) return;
+    letterPlayPromise = letterAudio.play()
+      .then(() => {
+        letterPlayPromise = null;
+      })
+      .catch(error => {
+        letterPlayPromise = null;
+        if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+          status.textContent = "The letter soundtrack could not be played.";
+        }
+      });
+  }
+
+  function onExistingInteraction(event) {
+    if (!event.isTrusted || event.target.closest?.("#audio-toggle")) return;
+    if (letterHasOpened) {
+      playLetterAudio();
+    } else {
+      playWelcomeAudio();
     }
-    musicToggle.textContent = audio.muted ? "Unmute sound" : "Mute sound";
-    musicToggle.setAttribute("aria-pressed", String(audio.muted));
-  }
-
-  async function startMusic() {
-    if (audioUnavailable || !audio.paused) return;
-    try {
-      await audio.play();
-      audio.muted = false;
-      updateMusicControl();
-      status.textContent = "Celebration music is playing.";
-    } catch (error) {
-      if (audio.error) {
-        setUnavailableMusic();
-      } else {
-        status.textContent = "Tap Play celebration sound to start the music.";
-      }
-    }
-  }
-
-  function startOnFirstInteraction(event) {
-    if (!event.isTrusted || event.target === musicToggle) return;
-    document.removeEventListener("pointerdown", startOnFirstInteraction, true);
-    document.removeEventListener("keydown", startOnFirstInteraction, true);
-    startMusic();
   }
 
   function transitionToLetter() {
@@ -130,6 +140,10 @@
 
   function openLetter() {
     if (envelope.classList.contains("open")) return;
+    letterHasOpened = true;
+    welcomeAudio.pause();
+    welcomeAudio.currentTime = 0;
+    playLetterAudio();
     envelope.classList.add("open");
     openButton.hidden = true;
     celebrate();
@@ -155,24 +169,27 @@
     }
   });
 
-  audio.addEventListener("error", setUnavailableMusic);
-  audio.addEventListener("play", updateMusicControl);
-  audio.addEventListener("pause", updateMusicControl);
-  musicToggle.addEventListener("click", async () => {
-    if (audioUnavailable) return;
-    if (audio.paused) {
-      await startMusic();
-      return;
+  audioToggle.addEventListener("click", () => {
+    audioMuted = !audioMuted;
+    updateAudioControl();
+    if (!audioMuted) {
+      if (letterHasOpened) playLetterAudio();
+      else playWelcomeAudio();
     }
-    audio.muted = !audio.muted;
-    updateMusicControl();
-    status.textContent = audio.muted ? "Celebration music muted." : "Celebration music is playing.";
   });
 
-  audio.load();
-  document.addEventListener("pointerdown", startOnFirstInteraction, true);
-  document.addEventListener("keydown", startOnFirstInteraction, true);
+  welcomeAudio.addEventListener("error", () => {
+    status.textContent = "The welcome celebration sound could not be loaded.";
+  });
+  letterAudio.addEventListener("error", () => {
+    status.textContent = "The letter soundtrack could not be loaded.";
+  });
+
+  updateAudioControl();
+  document.addEventListener("pointerdown", onExistingInteraction, true);
+  document.addEventListener("keydown", onExistingInteraction, true);
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas, { passive: true });
   celebrate();
+  playWelcomeAudio();
 })();

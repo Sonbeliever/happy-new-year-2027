@@ -187,6 +187,13 @@ body[data-recipient-category] .welcome-name { color:var(--recipient-accent); }
 .share-link-label { display:grid; gap:8px; margin-bottom:16px; color:var(--muted); font-size:12px; font-weight:700; }
 .share-action-buttons { display:flex; flex-wrap:wrap; gap:10px; }
 .recipient-controls { position:fixed; z-index:6; top:16px; right:16px; display:flex; gap:8px; }
+.audio-toggle { width:42px; height:42px; display:grid; place-items:center; padding:9px; border:1px solid var(--line); border-radius:50%; background:#10131b; color:var(--gold-light); cursor:pointer; }
+.audio-toggle:hover, .audio-toggle:focus-visible { border-color:var(--gold); color:#fff0c7; }
+.audio-toggle svg { width:20px; height:20px; fill:currentColor; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.audio-toggle .sound-wave { fill:none; }
+.audio-toggle .mute-mark { display:none; fill:none; }
+.audio-toggle.is-muted .sound-wave { display:none; }
+.audio-toggle.is-muted .mute-mark { display:block; }
 .experience-status { position:fixed; z-index:6; left:16px; right:16px; bottom:12px; margin:0; color:var(--gold-light); text-align:center; font-size:12px; }
 .recipient-experience { min-height:100svh; position:relative; z-index:2; display:grid; place-items:center; overflow:hidden; }
 .recipient-stage { width:min(100%,900px); min-height:100svh; margin:auto; padding:100px 24px 70px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }

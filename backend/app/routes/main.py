@@ -6,6 +6,7 @@ from flask import Blueprint, send_from_directory, current_app, abort, Response, 
 from backend.app.models.models import Wish
 from backend.app.extensions import db
 from backend.app.services.share_image import create_share_image
+from backend.app.services.occasion_greetings import build_welcome
 
 main_bp = Blueprint("main", __name__)
 
@@ -79,6 +80,11 @@ def personalized_wish(public_id):
         wish_url += version_query
         image_url += version_query
     description = " ".join(message.split())[:250]
+    welcome = build_welcome(
+        recipient_value,
+        sender_value,
+        wish.recipient_category,
+    )
     supplication_notice = ""
     if wish.wish_category in {"personal_dua", "custom"}:
         supplication_notice = (
@@ -88,6 +94,7 @@ def personalized_wish(public_id):
         "{{recipient_name}}": recipient_value,
         "{{sender_name}}": sender_value,
         "{{recipient_category}}": wish.recipient_category,
+        "{{welcome_message}}": welcome["message"],
         "{{wish_title}}": title,
         "{{generated_message}}": message,
         "{{supplication_notice}}": supplication_notice,

@@ -43,3 +43,18 @@ class Config:
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
     GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-helium").strip() or "gemini-helium"
     GEMINI_TIMEOUT_SECONDS = 12
+    WELCOME_GEMINI_TIMEOUT_SECONDS = float(
+        os.getenv("WELCOME_GEMINI_TIMEOUT_SECONDS", "4")
+    )
+    OCCASION_COUNTRY = os.getenv("OCCASION_COUNTRY", "NG").strip().upper() or "NG"
+    OCCASION_TIMEZONE = (
+        os.getenv("OCCASION_TIMEZONE", "Africa/Lagos").strip() or "Africa/Lagos"
+    )
+    OCCASION_HOLIDAY_API_URL = os.getenv(
+        "OCCASION_HOLIDAY_API_URL",
+        "https://date.nager.at/api/v3/PublicHolidays/{year}/{country}",
+    )
+    OCCASION_HIJRI_API_URL = os.getenv(
+        "OCCASION_HIJRI_API_URL",
+        "https://api.aladhan.com/v1/gToH/{date}?country={country}&method=3",
+    )
