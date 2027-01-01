@@ -100,6 +100,7 @@ a { color: inherit; }
 .create-form-card { max-width:620px; margin:0 auto; padding:30px; border-radius:var(--radius-lg); }
 .create-form-card .form-grid { grid-template-columns:1fr; }
 .create-form-card .form-grid label:last-child { grid-column:auto; }
+.create-form-card [hidden], .wish-carousel-card [hidden] { display:none; }
 .create-status { min-height:26px; margin-top:16px; color:var(--gold-light); }
 .create-privacy-note { color:var(--muted); font-size:.86rem; line-height:1.6; }
 .dua-catalog { margin:64px auto 0; padding:clamp(24px,5vw,48px); border-radius:var(--radius-lg); }
@@ -115,7 +116,9 @@ a { color: inherit; }
 .wish-carousel-card.is-changing { opacity:0; transform:translateX(12px); }
 .wish-carousel-card .card-kicker { margin:0 0 16px; }
 .wish-card-recipient { margin:0 0 16px; color:var(--gold-light); font-family:var(--font-display); font-size:clamp(28px,5vw,42px); }
+.wish-card-title { margin:0 0 12px; color:var(--gold-light); font-family:var(--font-display); font-size:clamp(28px,5vw,42px); }
 .wish-card-message { margin:0 auto 20px; max-width:540px; font-family:var(--font-display); font-size:clamp(22px,3.8vw,32px); line-height:1.35; }
+.wish-personal-note { color:var(--muted); font-size:.82rem; }
 .wish-card-sender { margin:0 0 26px; color:var(--muted); }
 .carousel-controls { max-width:680px; margin:18px auto 0; display:flex; justify-content:space-between; align-items:center; gap:12px; }
 .carousel-controls span { color:var(--gold-light); font-size:13px; font-variant-numeric:tabular-nums; }

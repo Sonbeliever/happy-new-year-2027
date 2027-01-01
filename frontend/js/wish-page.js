@@ -77,9 +77,43 @@
   function setUnavailableMusic() {
     audioUnavailable = true;
     musicToggle.disabled = true;
-    musicToggle.textContent = "Music unavailable";
+    musicToggle.textContent = "Sound unavailable";
     musicToggle.setAttribute("aria-pressed", "false");
-    status.textContent = "Add a licensed track at frontend/audio/celebration.mp3 to enable music.";
+    status.textContent = "The celebration audio could not be loaded.";
+  }
+
+  function updateMusicControl() {
+    if (audioUnavailable) return;
+    if (audio.paused) {
+      musicToggle.textContent = "Play celebration sound";
+      musicToggle.setAttribute("aria-pressed", "false");
+      return;
+    }
+    musicToggle.textContent = audio.muted ? "Unmute sound" : "Mute sound";
+    musicToggle.setAttribute("aria-pressed", String(audio.muted));
+  }
+
+  async function startMusic() {
+    if (audioUnavailable || !audio.paused) return;
+    try {
+      await audio.play();
+      audio.muted = false;
+      updateMusicControl();
+      status.textContent = "Celebration music is playing.";
+    } catch (error) {
+      if (audio.error) {
+        setUnavailableMusic();
+      } else {
+        status.textContent = "Tap Play celebration sound to start the music.";
+      }
+    }
+  }
+
+  function startOnFirstInteraction(event) {
+    if (!event.isTrusted || event.target === musicToggle) return;
+    document.removeEventListener("pointerdown", startOnFirstInteraction, true);
+    document.removeEventListener("keydown", startOnFirstInteraction, true);
+    startMusic();
   }
 
   function transitionToLetter() {
@@ -122,31 +156,22 @@
   });
 
   audio.addEventListener("error", setUnavailableMusic);
+  audio.addEventListener("play", updateMusicControl);
+  audio.addEventListener("pause", updateMusicControl);
   musicToggle.addEventListener("click", async () => {
     if (audioUnavailable) return;
-    if (!audio.src) audio.src = "/audio/celebration.mp3";
     if (audio.paused) {
-      try {
-        await audio.play();
-        audio.muted = false;
-        musicToggle.textContent = "Mute music";
-        musicToggle.setAttribute("aria-pressed", "false");
-        status.textContent = "Music is playing.";
-      } catch {
-        if (audio.error) {
-          setUnavailableMusic();
-        } else {
-          status.textContent = "Music could not start. Tap Play music to try again.";
-        }
-      }
+      await startMusic();
       return;
     }
     audio.muted = !audio.muted;
-    musicToggle.textContent = audio.muted ? "Unmute music" : "Mute music";
-    musicToggle.setAttribute("aria-pressed", String(audio.muted));
-    status.textContent = audio.muted ? "Music muted." : "Music is playing.";
+    updateMusicControl();
+    status.textContent = audio.muted ? "Celebration music muted." : "Celebration music is playing.";
   });
 
+  audio.load();
+  document.addEventListener("pointerdown", startOnFirstInteraction, true);
+  document.addEventListener("keydown", startOnFirstInteraction, true);
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas, { passive: true });
   celebrate();

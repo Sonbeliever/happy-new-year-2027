@@ -21,6 +21,7 @@ if not secret_key:
 
 
 class Config:
+    APP_ENV = APP_ENV
     SECRET_KEY = secret_key
     SQLALCHEMY_DATABASE_URI = normalize_database_url(
         os.getenv("DATABASE_URL", "sqlite:///new_year.db")

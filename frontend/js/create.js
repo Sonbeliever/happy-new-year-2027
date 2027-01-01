@@ -13,8 +13,10 @@
   const carouselIntro = document.querySelector("#carousel-intro");
   const wishCard = document.querySelector("#wish-card");
   const wishTheme = document.querySelector("#wish-theme");
+  const wishTitle = document.querySelector("#wish-title");
   const wishRecipient = document.querySelector("#wish-recipient");
   const wishMessage = document.querySelector("#wish-message");
+  const wishPersonalNote = document.querySelector("#wish-personal-note");
   const wishSender = document.querySelector("#wish-sender");
   const wishPosition = document.querySelector("#wish-position");
   const previousButton = document.querySelector("#previous-wish");
@@ -28,6 +30,9 @@
   const whatsappLink = document.querySelector("#whatsapp-link");
   const copyLinkButton = document.querySelector("#copy-link-button");
   const openWishLink = document.querySelector("#open-wish-link");
+  const wishCategory = document.querySelector("#wish-category");
+  const customInstructionsField = document.querySelector("#custom-instructions-field");
+  const customInstructions = document.querySelector("#custom-instructions");
   let selectedCategory = null;
   let creator = null;
   let wishes = [];
@@ -48,6 +53,18 @@
     colleague: "Colleague",
     general: "General"
   };
+  const wishCategoryLabels = {
+    success: "Success and progress",
+    wealth: "Wealth and blessings",
+    health: "Good health and long life",
+    protection: "Protection and guidance",
+    family: "Marriage and family happiness",
+    academic: "Academic success",
+    career: "Career and business growth",
+    blessings: "General New Year blessings",
+    personal_dua: "Original personal supplication",
+    custom: "Custom wish or supplication"
+  };
 
   function getLanguage() {
     const language = localStorage.getItem("ny-language");
@@ -57,8 +74,10 @@
   function updateWishCard() {
     const wish = wishes[currentIndex];
     if (!wish || !creator) return;
-    wishTheme.textContent = wish.theme;
+    wishTheme.textContent = wish.style || wish.theme;
+    wishTitle.textContent = wish.title;
     wishMessage.textContent = wish.message;
+    wishPersonalNote.hidden = !["personal_dua", "custom"].includes(wishCategory.value);
     wishCard.dir = creator.language === "ar" ? "rtl" : "ltr";
     wishRecipient.textContent = creator.language === "ar"
       ? `إلى ${creator.recipientName}`
@@ -125,21 +144,31 @@
           senderName: creator.senderName,
           recipientName: creator.recipientName,
           recipientCategory: selectedCategory,
+          wishCategory: wishCategory.value,
+          customInstructions: customInstructions.value.trim(),
           language: creator.language
         })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not generate your wishes.");
       if (!Array.isArray(result.wishes) || result.wishes.length !== 6 ||
-          result.wishes.some(wish => typeof wish.theme !== "string" || typeof wish.message !== "string")) {
+          result.wishes.some(wish =>
+            typeof wish.title !== "string" ||
+            typeof wish.theme !== "string" ||
+            typeof wish.message !== "string"
+          ) ||
+          new Set(result.wishes.map(wish => wish.message.trim())).size !== 6 ||
+          new Set(result.wishes.map(wish => wish.title.trim().toLowerCase())).size !== 6) {
         throw new Error("The server returned an invalid set of wishes.");
       }
       wishes = result.wishes;
       currentIndex = 0;
       savedWish = null;
-      selectionStatus.textContent = "";
+      selectionStatus.textContent = result.source === "gemini"
+        ? "Personalized wishes created with Gemini."
+        : "Using built-in wishes; AI generation is unavailable or not configured.";
       createLinkButton.textContent = "Create a link for this wish";
-      carouselIntro.textContent = `Six wishes for ${categoryLabels[selectedCategory].toLowerCase()}. Choose one to create a shareable link.`;
+      carouselIntro.textContent = `Six ${wishCategoryLabels[wishCategory.value].toLowerCase()} wishes for your ${categoryLabels[selectedCategory].toLowerCase()}. Choose one to create a shareable link.`;
       namesStep.hidden = true;
       carouselStep.hidden = false;
       shareActions.hidden = true;
@@ -153,6 +182,15 @@
       generateButton.disabled = false;
     }
   });
+
+  function updateCustomInstructionsVisibility() {
+    const show = ["custom", "personal_dua"].includes(wishCategory.value);
+    customInstructionsField.hidden = !show;
+    customInstructions.required = wishCategory.value === "custom";
+  }
+
+  wishCategory.addEventListener("change", updateCustomInstructionsVisibility);
+  updateCustomInstructionsVisibility();
 
   function moveWish(offset) {
     if (savedWish || wishCard.classList.contains("is-changing")) return;
@@ -170,6 +208,7 @@
   nextButton.addEventListener("click", () => moveWish(1));
   wishCard.addEventListener("pointerdown", event => {
     pointerStartX = event.clientX;
+    wishCard.setPointerCapture(event.pointerId);
   });
   wishCard.addEventListener("pointerup", event => {
     if (pointerStartX === null) return;
@@ -207,9 +246,9 @@
           recipientName: creator.recipientName,
           recipientCategory: selectedCategory,
           language: creator.language,
-          wishCategory: "blessings",
+          wishCategory: wishCategory.value,
           personalMessage: "",
-          generatedMessage: wish.message
+          generatedMessage: `${wish.title}\n${wish.message}`
         })
       });
       const result = await response.json();

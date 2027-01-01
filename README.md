@@ -28,9 +28,10 @@ PostgreSQL is the production database. For local-only development, leave `DATABA
 - Goal submission form
 - Flask wish and goal APIs
 - Anonymous event recording
-- Public wish route with server-rendered Open Graph metadata
+- Public wish route with server-rendered Open Graph/Twitter metadata and a personalized 1200 x 630 PNG preview
 - Curated Quranic dua collection with Arabic text, cited sources, and concise English/Hausa meanings
-- Optional server-side Gemini wish generation with deterministic template fallback
+- Six-title, six-message wish carousel with relationship and wish-category personalization
+- Optional server-side Gemini generation with strict diversity/content validation and deterministic fallback
 - Secure input validation and rate limiting
 
 ## Database migrations
@@ -48,25 +49,29 @@ flask db upgrade
 py -m pytest tests -q
 ```
 
-## Recipient music asset
+## Recipient music
 
-The recipient page does not bundle third-party audio. To enable its user-controlled music button, add a licensed or original track at `frontend/audio/celebration.mp3`. Playback starts only after the recipient presses Play; if the asset is absent, the page reports that music is unavailable.
+The recipient page includes an original, locally generated celebration cue at `frontend/audio/celebration.wav`. The browser preloads it but starts playback only on the visitor's first trusted pointer or keyboard interaction, in keeping with browser autoplay restrictions. A visible control lets the visitor mute, unmute, or retry playback. The audio continues through the welcome, envelope, and letter stages without restarting.
 
 ## Deployment
 
 The existing Render Web Service serves both Flask and the frontend. Use:
 
 - Build command: `pip install -r backend/requirements.txt`
-- Start command: `gunicorn backend.run:app`
+- Start command: `./.venv/bin/python -m backend.init_db && ./.venv/bin/gunicorn backend.run:app`
 - Health check path: `/api/health`
 
 Set `DATABASE_URL` to the existing Render PostgreSQL internal connection string. The application maps Render's `postgres://` or `postgresql://` URL to the installed psycopg 3 driver. Do not use the localhost URL from `.env.example` in production.
 
 ### Optional Gemini wish generation
 
-Set `GEMINI_API_KEY` in the server environment to enable Gemini-generated wishes. The integration uses Google's Interactions API with a JSON response schema, a 12-second request timeout, and server-side validation; if the request fails or its response is invalid, the app logs the failure and uses its built-in templates. `GEMINI_MODEL` defaults to `gemini-helium`. Never expose the API key in frontend code. When enabled, sender and recipient names and the selected relationship are sent to Google Gemini; without a key, generation remains local.
+Set `GEMINI_API_KEY` in the server environment to enable Gemini-generated wishes. The integration uses Google's Interactions API with a JSON response schema, a 12-second request timeout, and server-side checks for six unique titles, different openings/messages, the requested language, and unsourced religious claims. If the request fails or its response is invalid, the app logs the failure, displays that local templates are being used, and returns deterministic category/relationship-aware wishes. `GEMINI_MODEL` defaults to `gemini-helium`. Never expose the API key in frontend code. When enabled, sender and recipient names, relationship, wish category, and optional custom instructions are sent to Google Gemini. For a requested supplication, Gemini is instructed to write original personal words and never invent or authenticate a Quranic verse or hadith.
 
 The curated dua catalog is served at `/api/duas`. Its Arabic text and references were checked against the Quran.com API v4 verse endpoint. The English and Hausa display meanings are concise paraphrases cross-checked against Saheeh International (translation 20) and Abubakar Mahmoud Gumi (translation 32); each entry links to Quran.com for the full text. Gemini is not used to create or alter dua text.
+
+### WhatsApp link previews
+
+Every `/w/<public-id>` page is rendered by Flask with personalized `og:title`, `og:description`, `og:url`, and `og:image` metadata plus Twitter large-card tags. Its public `/w/<public-id>/preview.png` route generates a personalized 1200 x 630 PNG; both URLs use the HTTPS `PUBLIC_BASE_URL`. Verify the deployed page and image over HTTPS after a deploy. WhatsApp caches preview scrapes and there is no guaranteed immediate refresh. Wait for the cache to expire or share the same greeting URL with a new query version, for example `https://your-site/w/<public-id>?v=2`; the metadata and image URLs retain that version. The Meta [Sharing Debugger](https://developers.facebook.com/tools/debug/) can confirm what its Open Graph scraper reads, but it does not guarantee WhatsApp has refreshed its own cache.
 
 Set `APP_ENV=production`, `SECRET_KEY` to a generated secret, `PUBLIC_BASE_URL` to the deployed HTTPS origin, `ALLOWED_ORIGINS` to the allowed frontend origin(s), and `SESSION_COOKIE_SECURE=true` for HTTPS. The app refuses to start in production without `SECRET_KEY`. If the frontend and API are served by this same service, the frontend uses the current origin for API requests.
 

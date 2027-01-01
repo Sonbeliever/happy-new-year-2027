@@ -22,7 +22,11 @@ CATEGORIES = {
         "family", "loved_one", "father", "mother", "friend", "brother",
         "sister", "mentor", "teacher", "colleague", "general"
     },
-    "wish": {"success","happiness","health","knowledge","provision","love","guidance","blessings"},
+    "wish": {
+        "success", "wealth", "health", "protection", "family", "academic",
+        "career", "blessings", "personal_dua", "custom",
+        "happiness", "knowledge", "provision", "love", "guidance"
+    },
     "language": {"en","ha","ar"}
 }
 EVENT_TYPES = {
@@ -114,36 +118,59 @@ def generate_wish_cards():
         recipient = html.unescape(clean_text(data.get("recipientName"), 80))
         recipient_category = clean_text(data.get("recipientCategory"), 30)
         language = clean_text(data.get("language"), 10)
+        wish_category = clean_text(
+            data.get("wishCategory", "blessings"), 30
+        )
+        custom_instructions = html.unescape(
+            clean_text(data.get("customInstructions"), 300, required=False) or ""
+        )
         if recipient_category not in CATEGORIES["recipient"]:
             raise ValueError("Invalid recipient category")
         if language not in CATEGORIES["language"]:
             raise ValueError("Invalid language")
+        if wish_category not in CATEGORIES["wish"]:
+            raise ValueError("Invalid wish category")
+        if wish_category == "custom" and not custom_instructions:
+            raise ValueError("Add a short custom wish or supplication request")
         api_key = current_app.config.get("GEMINI_API_KEY", "")
+        generation_source = "local"
         if api_key:
             try:
                 wishes = generate_gemini_wishes(
                     sender,
                     recipient,
                     recipient_category,
+                    wish_category,
+                    custom_instructions,
                     language,
                     api_key,
                     current_app.config.get("GEMINI_MODEL", "gemini-helium"),
                     current_app.config.get("GEMINI_TIMEOUT_SECONDS", 12),
                 )
+                generation_source = "gemini"
             except GeminiGenerationError as error:
                 current_app.logger.warning(
                     "Gemini wish generation failed; using local templates: %s",
                     error,
                 )
                 wishes = generate_wishes(
-                    sender, recipient, recipient_category, language
+                    sender,
+                    recipient,
+                    recipient_category,
+                    language,
+                    wish_category,
                 )
         else:
             wishes = generate_wishes(
-                sender, recipient, recipient_category, language
+                sender,
+                recipient,
+                recipient_category,
+                language,
+                wish_category,
             )
         return jsonify({
-            "wishes": wishes
+            "wishes": wishes,
+            "source": generation_source,
         })
     except ValueError as error:
         return jsonify({"error":str(error)}), 400
@@ -248,7 +275,10 @@ def create_event():
 
 @api_bp.route("/templates")
 def templates():
-    return jsonify({"languages":["en","ha","ar"], "categories":["success","happiness","health","knowledge","provision","love","guidance","blessings"]})
+    return jsonify({
+        "languages": ["en", "ha", "ar"],
+        "categories": sorted(CATEGORIES["wish"]),
+    })
 
 
 @api_bp.route("/admin/login", methods=["POST"])

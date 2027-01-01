@@ -94,28 +94,154 @@ RELATIONSHIP_NOTES = {
     },
 }
 
-GREETINGS = {
-    "en": "Dear",
-    "ha": "Ga",
-    "ar": "إلى",
+WRITING_STYLES = {
+    "en": [
+        "Heartfelt and intimate",
+        "Poetic and hopeful",
+        "Bright and celebratory",
+        "Thoughtful and reassuring",
+        "Warm and nostalgic",
+        "Confident and inspiring",
+    ],
+    "ha": [
+        "Na zuciya da kusanci",
+        "Na waqa da bege",
+        "Mai annashuwa da murna",
+        "Mai tunani da kwantar da hankali",
+        "Mai dumi da tunawa",
+        "Mai kwarin gwiwa da karfafawa",
+    ],
+    "ar": [
+        "صادق وحميم",
+        "شاعري ومفعم بالأمل",
+        "مشرق واحتفالي",
+        "متأمل ومطمئن",
+        "دافئ ومفعم بالذكريات",
+        "واثق وملهم",
+    ],
+}
+
+OPENINGS = {
+    "en": [
+        "Dear {recipient},",
+        "As 2027 begins, {recipient},",
+        "What a joy to welcome a new year with you, {recipient}.",
+        "When the calendar turns, {recipient},",
+        "The year ahead feels brighter with you, {recipient}.",
+        "For 2027, {recipient},",
+    ],
+    "ha": [
+        "Ga {recipient},",
+        "Yayin da 2027 ta fara, {recipient},",
+        "Abin farin ciki ne mu tarbi sabuwar shekara tare, {recipient}.",
+        "Yayin da sabon lokaci ya zo, {recipient},",
+        "Sabuwar shekarar ta fi haske tare da kai, {recipient}.",
+        "A cikin 2027, {recipient},",
+    ],
+    "ar": [
+        "إلى {recipient}،",
+        "مع بداية عام 2027 يا {recipient}،",
+        "كم يسعدني أن نستقبل عامًا جديدًا معك يا {recipient}.",
+        "عند بداية هذا العام يا {recipient}،",
+        "يبدو العام المقبل أكثر إشراقًا بوجودك يا {recipient}.",
+        "في عام 2027 يا {recipient}،",
+    ],
 }
 
 CLOSINGS = {
-    "en": "With warm wishes",
-    "ha": "Da fatan alheri",
-    "ar": "مع أطيب التمنيات",
+    "en": [
+        "With warm wishes",
+        "With hope for your year ahead",
+        "Celebrating you",
+        "Always cheering you on",
+        "With gratitude and affection",
+        "With every good wish",
+    ],
+    "ha": [
+        "Da fatan alheri",
+        "Ina yi maka fatan alheri a wannan shekara",
+        "Muna murna da kai",
+        "Ina goyon bayanka koyaushe",
+        "Da godiya da kauna",
+        "Da dukkan fatan alheri",
+    ],
+    "ar": [
+        "مع أطيب التمنيات",
+        "مع الأمل بعام جميل لك",
+        "نحتفل بك",
+        "أشجعك دائمًا",
+        "بكل امتنان ومودة",
+        "مع أصدق الأمنيات",
+    ],
+}
+
+WISH_FOCUSES = {
+    "en": {
+        "success": "May your plans prosper and your hard work lead to meaningful progress.",
+        "wealth": "May abundance, generosity, and lasting blessings find their way to you.",
+        "health": "May you enjoy good health, strength, and many peaceful years ahead.",
+        "protection": "May you find guidance, protection, and courage through every challenge.",
+        "family": "May your family life be filled with love, harmony, and happiness.",
+        "academic": "May your studies bring you knowledge, confidence, and academic success.",
+        "career": "May your work and business grow with purpose and rewarding opportunities.",
+        "blessings": "May the year ahead bring you abundant blessings and reasons to be grateful.",
+        "personal_dua": "May this new year bring peace, hope, and goodness to your heart.",
+        "custom": "May the year ahead bring the hopes and good things you are wishing for.",
+    },
+    "ha": {
+        "success": "Allah Ya sa shirye-shiryenka su yi nasara, kuma kokarinka ya kawo ci gaba mai amfani.",
+        "wealth": "Allah Ya albarkace ka da yalwa, kyauta, da alheri mai dorewa.",
+        "health": "Allah Ya ba ka lafiya, karfi, da shekaru masu yawa cikin kwanciyar hankali.",
+        "protection": "Allah Ya ba ka shiriya, kariya, da jarumta a dukkan kalubale.",
+        "family": "Allah Ya cika rayuwar iyalinka da soyayya, fahimtar juna, da farin ciki.",
+        "academic": "Allah Ya sa karatunka ya kawo ilimi, kwarin gwiwa, da nasara.",
+        "career": "Allah Ya sa aikinka ko kasuwancinka ya bunkasa tare da damarmaki masu kyau.",
+        "blessings": "Allah Ya kawo maka albarka mai yawa da dalilan godiya a sabuwar shekara.",
+        "personal_dua": "Allah Ya kawo maka zaman lafiya, bege, da alheri a sabuwar shekara.",
+        "custom": "Allah Ya kawo maka abubuwan alheri da kake fata a sabuwar shekara.",
+    },
+    "ar": {
+        "success": "أتمنى أن تزدهر خططك وأن يقودك اجتهادك إلى تقدم حقيقي.",
+        "wealth": "أتمنى أن تنالك الوفرة والعطاء والبركات الدائمة.",
+        "health": "أتمنى لك صحة وقوة وسنوات كثيرة هادئة.",
+        "protection": "أتمنى لك الهداية والحماية والشجاعة أمام كل تحدٍ.",
+        "family": "أتمنى أن تمتلئ حياتك العائلية بالحب والوفاق والسعادة.",
+        "academic": "أتمنى أن تمنحك دراستك المعرفة والثقة والنجاح الأكاديمي.",
+        "career": "أتمنى أن ينمو عملك أو مشروعك بفرص نافعة ومثمرة.",
+        "blessings": "أتمنى أن يحمل لك العام المقبل بركات كثيرة وأسبابًا للامتنان.",
+        "personal_dua": "أتمنى أن يحمل لك العام الجديد السلام والأمل والخير.",
+        "custom": "أتمنى أن يحمل لك العام المقبل الآمال والخيرات التي تتمناها.",
+    },
 }
 
 
-def generate_wishes(sender, recipient, recipient_category, language):
+def generate_wishes(
+    sender,
+    recipient,
+    recipient_category,
+    language,
+    wish_category="blessings",
+):
     relationship_note = RELATIONSHIP_NOTES[language][recipient_category]
+    focus_aliases = {
+        "happiness": "family",
+        "knowledge": "academic",
+        "provision": "wealth",
+        "love": "family",
+        "guidance": "protection",
+    }
+    focus = WISH_FOCUSES[language][focus_aliases.get(wish_category, wish_category)]
     return [
         {
             "id": f"{language}-{index + 1}",
             "theme": theme,
+            "style": WRITING_STYLES[language][index],
+            "title": theme,
             "message": (
-                f"{GREETINGS[language]} {recipient}, {relationship_note} "
-                f"{theme_message} {CLOSINGS[language]}, {sender}."
+                f"{OPENINGS[language][index].format(recipient=recipient)} "
+                f"{relationship_note} "
+                f"{theme_message} {focus} "
+                f"{CLOSINGS[language][index]}, {sender}."
             ),
         }
         for index, (theme, theme_message) in enumerate(
